@@ -1,0 +1,288 @@
+/* =====================================================================
+   "العروض الحالية / Current focus offers" (29 Nov 2026)
+   The client asked agents to pitch ONLY a short list of services until
+   they master them (laser Eid Al Etihad offers, Cellutrix course,
+   Mounjaro course). Everything else stays searchable as before.
+   - Adds a "focus" view, shown first and opened by default (no #hash).
+   - Adds the focus offers to OFFERS (search, Noor, WhatsApp sender, study).
+   - Replaces the first two call scripts (campaign lead, old data) with a
+     short hook opening on these services; other services come at the end.
+   To change the focus list later: edit FOCUS below (one entry per service).
+   Loaded by index.html and en.html BEFORE kb-plus.js.
+   ===================================================================== */
+(function(){
+'use strict';
+if(typeof VIEWS==='undefined'||typeof SEC==='undefined'||typeof OFFERS==='undefined') return;
+const EN=(typeof LANG!=='undefined'&&LANG==='en');
+const L=(a,e)=>EN?e:a;
+const e_=s=>(typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+const SINCE='2026-11-29';
+
+/* ---------------- offers data ---------------- */
+// Laser prices from the client's message (29 Nov 2026). 3 sessions, Candela GentleMax Pro Plus, Eid Al Etihad offers.
+const LASER=[
+  {id:'eid_laser_3',     who:L('سيدات','Women'),area:L('فل بادي من غير البطن والضهر','Full body without belly & back'),price:555},
+  {id:'eid_laser_men_3', who:L('رجال','Men'),  area:L('فل بادي من غير البطن والضهر','Full body without belly & back'),price:700},
+  {id:'eid_laser_w_full',who:L('سيدات','Women'),area:L('فل بادي بالبطن والضهر','Full body with belly & back'),price:850},
+  {id:'eid_laser_m_full',who:L('رجال','Men'),  area:L('فل بادي بالبطن والضهر','Full body with belly & back'),price:1000}
+];
+const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const laserName=r=>L(`ليزر ${r.who} 3 جلسات ${r.area} (كانديلا) — عيد الاتحاد`,`Laser, ${r.who}: 3 sessions, ${r.area.toLowerCase()} (Candela) — Eid Al Etihad`);
+const LASER_QA=[
+  [L('الجهاز ده إيه؟','Which device is it?'),L('جهاز كانديلا جنتل ماكس برو بلس، النسخة البيضا الأحدث من كانديلا، وفيه نظام تبريد بيخلي الجلسة أريح بكتير.','Candela GentleMax Pro Plus, the newest white version from Candela, with a cooling system that makes the session much more comfortable.')],
+  [L('يوجع؟','Does it hurt?'),L('الإحساس بسيط ومحتمل، والجهاز فيه تبريد مع الجلسة بيخليها أريح بكتير. والأخصائية بتظبط الإعدادات حسب بشرتك.','It is a light, bearable feeling, and the device cools the skin during the session, so it is much more comfortable. The specialist sets it for your skin.')],
+  [L('3 جلسات كفاية؟','Are 3 sessions enough?'),L('عدد الجلسات بيختلف حسب الشعر والبشرة، والأخصائية بتحدد ده في الاستشارة. والـ 3 جلسات دي بداية ممتازة بسعر العرض.','The number of sessions depends on the hair and skin, and the specialist decides in the consultation. These 3 sessions are a great start at the offer price.')],
+  [L('يعني إيه "من غير البطن والضهر"؟','What does "without belly & back" mean?'),L('الجسم كله ما عدا البطن والضهر. ولو حابة تضيفيهم، فيه العرض التاني بالبطن والضهر (سيدات 850، رجال 1,000).','The whole body except the belly and back. To add them, take the other offer with belly & back (women 850, men 1,000).')],
+  [L('ينفع أقسّط؟','Can I pay in instalments?'),L('عروض عيد الاتحاد متاحة بالتقسيط مع تابي وتمارا.','The Eid Al Etihad offers can be paid in instalments with Tabby and Tamara.')]
+];
+const CELL_QA=[
+  [L('كام إبرة هحتاج؟','How many injections will I need?'),L('أغلب العملاء بيحتاجوا إبرة واحدة ضمن الكورس، وفي حالات قليلة حسب كمية الدهون ممكن نحتاج إبر تانية. الدكتور هو اللي بيقرر ده بعد الكشف وفحص السيكا.','Most customers need one injection in the course. In a few cases, depending on the amount of fat, more may be needed. The doctor decides after the check-up and the Seca scan.')],
+  [L('بتنزّل وزن ولا مقاسات بس؟','Does it reduce weight or only inches?'),L('الإبرة بتذوّب الدهون العنيدة في المنطقة وبتفرق في المقاس. ومع المتابعة الغذائية كل أسبوع لمدة شهر، ممكن الوزن كمان ينزل من 4 لـ 8 كيلو في الشهر، بشرط الالتزام بتعليمات أخصائي التغذية والمتابعة.','The injection dissolves stubborn fat in the area and reduces its size. With weekly nutrition follow-up for a month, weight can also drop 4 to 8 kg a month, if you follow the dietitian and attend the follow-ups.')],
+  [L('تنفع للدقن المزدوج (الغبغب)؟','Does it work on a double chin?'),L('أيوه، بتذوّب دهون الدقن المزدوج، وفيها هيالورونيك بيساعد الجلد يفضل مشدود مكان الدهون.','Yes. It dissolves double-chin fat, and its hyaluronic acid helps keep the skin firm where the fat was.')],
+  [L('للسيلوليت ولا للدهون؟','Is it for cellulite or for fat?'),L('هي أساساً لتذويب الدهون الموضعية العنيدة. ولو الدهون في الرجلين والأفخاذ عند السيدات، بتساعد كمان في مظهر السيلوليت.','It is mainly for stubborn local fat. When the fat is on the legs and thighs in women, it also helps the look of cellulite.')],
+  [L('الـ 500 شامل كل حاجة؟','Does 500 include everything?'),L('أيوه، الـ 500 درهم شاملة الإبرة، وجلسة المساج الليمفاوي، والمتابعة الغذائية كل أسبوع لمدة شهر، و4 فحوصات على جهاز السيكا.','Yes. 500 AED includes the injection, a lymphatic massage session, weekly nutrition follow-up for a month and 4 Seca scans.')],
+  [L('المساج الليمفاوي فايدته إيه؟','What does the lymphatic massage do?'),L('الإبرة بتفتت الدهون، والمساج بيساعد الجسم يتخلص من الدهون المفتتة والسوائل، فالفرق في المقاس بيبان أكتر.','The injection breaks down fat, and the massage helps the body clear it and the retained fluid, so the size difference shows more.')],
+  [L('بتوجع؟ ولا بتسيب ترهل؟','Does it hurt, or leave sagging?'),L('الدكتور بيستخدم مخدر موضعي وإبرة رفيعة جداً، فالإحساس بسيط. وفيها هيالورونيك ومضادات أكسدة بتساعد الجلد يفضل مشدود.','The doctor uses local anaesthetic and a very fine needle, so it is mild. It contains hyaluronic acid and antioxidants that help keep the skin firm.')],
+  [L('أصلية؟ وتنفع للرجالة؟','Is it original? Is it for men too?'),L('إبرة RRS Cellutrix إسبانية أصلية وحاصلة على شهادة الجودة الأوروبية CE، وتنفع للرجالة والسيدات.','RRS Cellutrix is an original Spanish product with the European CE mark, suitable for men and women.')]
+];
+const MOUN_QA=[
+  [L('الصيدلية أرخص، آخده عندكم ليه؟','The pharmacy is cheaper, why take it with you?'),L('الصيدلية بتديكي الإبرة وبس. عندنا الكورس شامل متابعة طبية كل أسبوع لضبط الجرعة، ومتابعة تغذية تحافظ على العضلات، وفحص سيكا كل أسبوع نشوف بيه النزول من الدهون مش من العضلات.','The pharmacy only gives you the pen. Our course includes weekly medical follow-up to adjust the dose, nutrition follow-up to protect muscle, and a weekly Seca scan to check the loss is fat, not muscle.')],
+  [L('إيه الفرق بينه وبين الأوزمبك؟','How is it different from Ozempic?'),L('الأوزمبك بيشتغل على هرمون واحد، والمونجارو بيشتغل على هرمونين مع بعض (GLP-1 و GIP). والدكتور هو اللي يحدد الأنسب لحضرتك في الاستشارة.','Ozempic works on one hormone; Mounjaro works on two together (GLP-1 and GIP). The doctor decides what suits you in the consultation.')],
+  [L('هنزل كام كيلو؟','How many kilos will I lose?'),L('بيختلف من شخص للتاني. مع الالتزام بتعليمات الدكتور والتغذية، النزول ممكن يكون من 5 لـ 12 كيلو في الشهر، والدكتور بيتابع الأرقام كل أسبوع على جهاز السيكا.','It differs from person to person. Following the doctor and dietitian, the loss can be 5 to 12 kg a month, and the doctor tracks the numbers every week on the Seca device.')],
+  [L('2,800 كتير مرة واحدة، فيه تقسيط؟','2,800 at once is a lot, can I pay in instalments?'),L('مقدّرين ده جداً. فيه تقسيط مع تابي وتمارا، فتقدري تبدأي الكورس من غير ما تدفعي المبلغ كله مرة واحدة.','We understand. You can pay in instalments with Tabby and Tamara, so you start the course without paying it all at once.')],
+  [L('خايفة من الأعراض الجانبية','I am worried about side effects'),L('طبيعي تقلقي. الدكتور بيبدأ بجرعة بداية علشان الجسم يتعوّد بهدوء، وبيديكي تعليمات واضحة، وبيتابعك كل أسبوع.','It is normal to worry. The doctor starts with a starter dose so the body adjusts gently, gives you clear instructions and follows you up every week.')],
+  [L('لو وقفت الإبرة وزني هيرجع؟','Will the weight come back when I stop?'),L('المتابعة بتحافظ على العضلات طول الكورس، وفي آخر الكورس الدكتور وأخصائي التغذية بيعملوا معاكي خطة تثبيت علشان تحافظي على وزنك.','The follow-up protects your muscle during the course, and at the end the doctor and dietitian set a maintenance plan with you to keep your weight.')],
+  [L('فحص السيكا فايدته إيه؟','What is the Seca scan for?'),L('الميزان العادي مش بيفرّق بين الدهون والمياه والعضلات. جهاز السيكا الألماني بيقيس ده بدقة كل أسبوع، والدكتور بيعدّل الخطة على أساسه.','A normal scale cannot tell fat from water and muscle. The German Seca device measures them accurately every week, and the doctor adjusts the plan from it.')],
+  [L('الإبرة أصلية؟ وبتوجع؟','Is the pen original? Does it hurt?'),L('أصلية من شركة Eli Lilly ومعتمدة في الإمارات. والإبرة رفيعة جداً ومرة واحدة في الأسبوع، والإحساس بسيط.','Original, by Eli Lilly, approved in the UAE. The needle is very fine, once a week, and you barely feel it.')],
+  [L('عندي غدة أو ضغط أو مقاومة إنسولين، ينفع؟','I have thyroid, blood pressure or insulin resistance, is it OK?'),L('الدكتور بيراجع حالتك وتاريخك المرضي في أول زيارة، وهو اللي يقرر لو الكورس مناسب لحضرتك.','The doctor reviews your health history at the first visit and decides whether the course suits you.')]
+];
+
+const NEW_OFFERS=[
+  {id:'eid_laser_w_full',camp:'eid55',need:'laser',tier:'upgrade',cat:'laser',guide:'laser',st:'ok',slide:L('رسالة الكلاينت 29 نوفمبر','Client message, 29 Nov'),
+   ar:'ليزر سيدات 3 جلسات فل بادي بالبطن والضهر (كانديلا) — عرض عيد الاتحاد',en:'Laser, women: 3 sessions full body with belly & back (Candela) — Eid Al Etihad',
+   price:'850',pn:L('3 جلسات · سيدات · الجسم كله بالبطن والضهر','3 sessions · women · full body with belly & back'),
+   what:L('3 جلسات ليزر إزالة شعر للجسم كله شامل البطن والضهر، بجهاز كانديلا جنتل ماكس برو بلس.','3 laser hair-removal sessions for the whole body including belly and back, with the Candela GentleMax Pro Plus.'),
+   who:L('عميلة عايزة الجسم كله ومعاه البطن والضهر.','A woman who wants the whole body including belly and back.'),
+   say:L('بمناسبة عيد الاتحاد، 3 جلسات ليزر فل بادي بالبطن والضهر بجهاز كانديلا بـ 850 درهم بس قبل الضريبة.','For Eid Al Etihad: 3 full-body laser sessions with belly & back on the Candela for only 850 AED before VAT.'),
+   qa:LASER_QA,caution:''},
+  {id:'eid_laser_m_full',camp:'eid55',need:'laser',tier:'upgrade',cat:'laser',guide:'laser',st:'ok',slide:L('رسالة الكلاينت 29 نوفمبر','Client message, 29 Nov'),
+   ar:'ليزر رجال 3 جلسات فل بادي بالبطن والضهر (كانديلا) — عرض عيد الاتحاد',en:'Laser, men: 3 sessions full body with belly & back (Candela) — Eid Al Etihad',
+   price:'1,000',pn:L('3 جلسات · رجال · الجسم كله بالبطن والضهر','3 sessions · men · full body with belly & back'),
+   what:L('3 جلسات ليزر إزالة شعر للرجال للجسم كله شامل البطن والضهر، بجهاز كانديلا جنتل ماكس برو بلس.','3 laser hair-removal sessions for men, whole body including belly and back, with the Candela GentleMax Pro Plus.'),
+   who:L('عميل راجل عايز الجسم كله ومعاه البطن والضهر.','A man who wants the whole body including belly and back.'),
+   say:L('بمناسبة عيد الاتحاد، 3 جلسات ليزر فل بادي للرجالة بالبطن والضهر بجهاز كانديلا بـ 1,000 درهم قبل الضريبة.','For Eid Al Etihad: 3 full-body laser sessions for men with belly & back on the Candela for 1,000 AED before VAT.'),
+   qa:LASER_QA,caution:''},
+  {id:'focus_cellutrix',camp:'focus',need:'local_fat',tier:'start',cat:'body',guide:'silutrix',st:'ok',slide:L('دليل بيع سيلوتريكس (الكلاينت)','Client Cellutrix sales playbook'),
+   ar:'كورس إبرة سيلوتريكس لتذويب الدهون العنيدة (شهر كامل)',en:'Cellutrix fat-dissolving course (one full month)',
+   price:'500',pn:L('إبرة سيلوتريكس + جلسة مساج ليمفاوي + متابعة تغذية كل أسبوع لمدة شهر + 4 فحوصات سيكا','Cellutrix injection + lymphatic massage session + weekly nutrition follow-up for a month + 4 Seca scans'),
+   what:L('إبرة ميزوثيرابي إسبانية (RRS Cellutrix) لتذويب الدهون الموضعية العنيدة وتصغير مقاس المنطقة وشد الجلد: البطن، الجنب، الدقن المزدوج، الدراعات، الضهر، والأفخاذ.','A Spanish mesotherapy injection (RRS Cellutrix) that dissolves stubborn local fat, reduces the area and firms the skin: belly, flanks, double chin, arms, back and thighs.'),
+   who:L('العميل بيقول: "عندي كرش / جنب / غبغب مش راضي ينزل"، "جسمي كله بينزل إلا المنطقة دي".','The customer says: "my belly / flanks / double chin won\'t go", "everything goes down except this area".'),
+   say:L('عندنا كورس سيلوتريكس لمدة شهر كامل بـ 500 درهم بس قبل الضريبة: الإبرة لتذويب الدهون العنيدة، وجلسة مساج ليمفاوي، ومتابعة تغذية كل أسبوع لمدة شهر، و4 فحوصات على جهاز السيكا الألماني.','We have a one-month Cellutrix course for only 500 AED before VAT: the injection to dissolve stubborn fat, a lymphatic massage session, weekly nutrition follow-up for a month and 4 scans on the German Seca device.'),
+   qa:CELL_QA,caution:L('متقولش السعر لوحده، اربطه دايماً بالـ 4 حاجات اللي في الكورس. ممنوع للحامل والمرضع، وأي سؤال طبي يتحوّل للدكتور. اذكر السيلوليت بس لو العميلة اتكلمت عن الرجلين والأفخاذ.','Never give the price alone; always tie it to the 4 things in the course. Not for pregnant or breastfeeding women; refer any medical question to the doctor. Mention cellulite only if the customer talks about legs and thighs.')},
+  {id:'focus_mounjaro',camp:'focus',need:'weight_loss',tier:'start',cat:'weight',guide:'mounjaro',st:'ok',slide:L('دليل بيع مونجارو (الكلاينت)','Client Mounjaro sales playbook'),
+   ar:'كورس مونجارو الطبي المتكامل (3 شهور)',en:'Complete medical Mounjaro course (3 months)',
+   price:'2,800',pn:L('إبر مونجارو الأصلية تكفي 3 شهور + متابعة طبية كل أسبوع + متابعة تغذية كل أسبوع + فحص سيكا كل أسبوع (12 فحص)','Original Mounjaro pens for 3 months + weekly medical follow-up + weekly nutrition follow-up + weekly Seca scan (12 scans)'),
+   what:L('كورس 3 شهور لإنقاص الوزن بإبر مونجارو الأصلية (Eli Lilly)، تحت متابعة الدكتور وأخصائي التغذية كل أسبوع، مع فحص على جهاز السيكا الألماني كل أسبوع.','A 3-month weight-loss course with original Mounjaro pens (Eli Lilly), with the doctor and dietitian every week and a weekly German Seca scan.'),
+   who:L('العميل بيقول: "عايز أخس"، "جربت دايت ووزني ثبت"، أو بيسأل عن مونجارو أو أوزمبك.','The customer says: "I want to lose weight", "I dieted and my weight stuck", or asks about Mounjaro or Ozempic.'),
+   say:L('عندنا كورس المونجارو الطبي المتكامل لمدة 3 شهور بـ 2,800 درهم قبل الضريبة: الإبر الأصلية اللي تكفي الـ 3 شهور، ومتابعة مع الدكتور كل أسبوع لضبط الجرعة، ومتابعة تغذية كل أسبوع، وفحص على جهاز السيكا الألماني كل أسبوع.','We have the complete medical Mounjaro course for 3 months at 2,800 AED before VAT: original pens for the 3 months, the doctor every week to set the dose, weekly nutrition follow-up and a weekly German Seca scan.'),
+   qa:MOUN_QA,caution:L('دوا بروشتة: متتكلمش عن جرعات ولا تجاوب أسئلة طبية، الدكتور هو اللي يقرر. متقولش "مضمون" ولا أرقام نزول من غير "حسب الالتزام والدكتور بيحدد". ممنوع للحامل والمرضع. متقولش السعر لوحده، اربطه بالـ 4 حاجات اللي في الكورس.','Prescription medicine: never talk about doses or answer medical questions; the doctor decides. Never say "guaranteed" or quote kilos without "if you follow the plan, the doctor decides". Not for pregnancy or breastfeeding. Never give the price alone; tie it to the 4 things in the course.')}
+];
+// laser: update the two existing Eid laser cards to the client's latest prices (29 Nov)
+{ const w=OFFERS.find(o=>o.id==='eid_laser_3'); if(w){ w.ar='ليزر سيدات 3 جلسات فل بادي من غير البطن والضهر (كانديلا) — عرض عيد الاتحاد'; w.en='Laser, women: 3 sessions full body without belly & back (Candela) — Eid Al Etihad'; w.price='555';
+    w.pn=L('3 جلسات · سيدات · الجسم كله من غير البطن والضهر','3 sessions · women · full body without belly & back');
+    w.say=L('بمناسبة عيد الاتحاد، 3 جلسات ليزر فل بادي من غير البطن والضهر بجهاز كانديلا بـ 555 درهم بس قبل الضريبة.','For Eid Al Etihad: 3 full-body laser sessions without belly & back on the Candela for only 555 AED before VAT.');
+    w.what=L('3 جلسات ليزر إزالة شعر للجسم كله ما عدا البطن والضهر، بجهاز كانديلا جنتل ماكس برو بلس.','3 laser hair-removal sessions for the whole body except belly and back, with the Candela GentleMax Pro Plus.');
+    w.qa=LASER_QA.concat((w.qa||[]).filter(q=>!LASER_QA.some(x=>x[0]===q[0]))); w.caution=''; }
+  const m=OFFERS.find(o=>o.id==='eid_laser_men_3'); if(m){ m.ar='ليزر رجال 3 جلسات فل بادي من غير البطن والضهر (كانديلا) — عرض عيد الاتحاد'; m.en='Laser, men: 3 sessions full body without belly & back (Candela) — Eid Al Etihad'; m.price='700'; m.oldPrice='';
+    m.pn=L('3 جلسات · رجال · الجسم كله من غير البطن والضهر','3 sessions · men · full body without belly & back');
+    m.say=L('بمناسبة عيد الاتحاد، 3 جلسات ليزر فل بادي للرجالة من غير البطن والضهر بجهاز كانديلا بـ 700 درهم قبل الضريبة.','For Eid Al Etihad: 3 full-body laser sessions for men without belly & back on the Candela for 700 AED before VAT.');
+    m.what=L('3 جلسات ليزر إزالة شعر للرجال للجسم كله ما عدا البطن والضهر، بجهاز كانديلا جنتل ماكس برو بلس.','3 laser hair-removal sessions for men, whole body except belly and back, with the Candela GentleMax Pro Plus.');
+    m.qa=LASER_QA.slice(); m.caution=L('السعر اتغير من 655 لـ 700 حسب رسالة الكلاينت 29 نوفمبر.','Price changed from 655 to 700 per the client\'s message of 29 Nov.'); }
+  if(typeof VARIANTS!=='undefined') VARIANTS.forEach(v=>{ if(v.o==='eid_laser_men_3') v.p=700; });
+}
+// add the new cards right after the laser cards (or at the top)
+{ const at=OFFERS.findIndex(o=>o.id==='eid_laser_men_3'); NEW_OFFERS.forEach(o=>{ o.focus=true; o.nogift=true; });
+  const lz=NEW_OFFERS.filter(o=>o.cat==='laser'), rest=NEW_OFFERS.filter(o=>o.cat!=='laser');
+  if(at>=0) OFFERS.splice(at+1,0,...lz); else OFFERS.unshift(...lz);
+  OFFERS.unshift(...rest);
+  ['eid_laser_3','eid_laser_men_3'].forEach(id=>{ const o=OFFERS.find(x=>x.id===id); if(o){ o.focus=true; o.nogift=true; } });
+  if(typeof VARIANTS!=='undefined'){
+    LASER.forEach(r=>{ if(!VARIANTS.some(v=>v.o===r.id)) VARIANTS.unshift({id:'fv_'+r.id,o:r.id,t:L('[العروض الحالية] ','[Focus] ')+laserName(r),p:r.price}); });
+    VARIANTS.unshift({id:'fv_cell',o:'focus_cellutrix',t:L('[العروض الحالية] كورس سيلوتريكس (شهر)','[Focus] Cellutrix course (1 month)'),p:500},
+                     {id:'fv_moun',o:'focus_mounjaro',t:L('[العروض الحالية] كورس مونجارو (3 شهور)','[Focus] Mounjaro course (3 months)'),p:2800}); }
+  if(typeof WA_NOGIFT!=='undefined') ['eid_laser_3','eid_laser_men_3','eid_laser_w_full','eid_laser_m_full','focus_cellutrix','focus_mounjaro'].forEach(id=>WA_NOGIFT.add(id));
+  if(typeof WA_DESC!=='undefined'){
+    WA_DESC.focus_cellutrix=['كورس شهر لتذويب الدهون العنيدة: الإبرة + مساج ليمفاوي + متابعة تغذية كل أسبوع + 4 فحوصات سيكا','One-month course for stubborn fat: injection + lymphatic massage + weekly nutrition follow-up + 4 Seca scans'];
+    WA_DESC.focus_mounjaro=['3 شهور: الإبر الأصلية + متابعة طبية وغذائية كل أسبوع + فحص سيكا كل أسبوع','3 months: original pens + weekly medical & nutrition follow-up + weekly Seca scan'];
+    ['eid_laser_3','eid_laser_men_3','eid_laser_w_full','eid_laser_m_full'].forEach(id=>{ WA_DESC[id]=['بجهاز كانديلا جنتل ماكس برو بلس، وفيه تبريد بيخلي الجلسة أريح','With the Candela GentleMax Pro Plus, with cooling for a more comfortable session']; }); }
+  if(typeof WA_LINES!=='undefined'){
+    [['eid_laser_3','ليزر سيدات 3 جلسات فل بادي من غير البطن والضهر: 555 درهم','Laser, women: 3 sessions full body without belly & back: 555 AED','555'],
+     ['eid_laser_men_3','ليزر رجال 3 جلسات فل بادي من غير البطن والضهر: 700 درهم','Laser, men: 3 sessions full body without belly & back: 700 AED','700'],
+     ['eid_laser_w_full','ليزر سيدات 3 جلسات فل بادي بالبطن والضهر: 850 درهم','Laser, women: 3 sessions full body with belly & back: 850 AED','850'],
+     ['eid_laser_m_full','ليزر رجال 3 جلسات فل بادي بالبطن والضهر: 1,000 درهم','Laser, men: 3 sessions full body with belly & back: 1,000 AED','1,000']].forEach(([id,a,b,p])=>{ WA_LINES[id]=[a,b,p]; });
+    WA_LINES.focus_cellutrix=['كورس إبرة سيلوتريكس لتذويب الدهون (شهر كامل): 500 درهم','Cellutrix fat-dissolving course (one month): 500 AED','500'];
+    WA_LINES.focus_mounjaro=['كورس مونجارو الطبي المتكامل (3 شهور): 2,800 درهم','Complete medical Mounjaro course (3 months): 2,800 AED','2,800']; }
+  if(typeof SYN!=='undefined') Object.assign(SYN,{'العروض الحاليه':'سيلوتريكس مونجارو ليزر','حالي':'العروض الحاليه','focus':'cellutrix mounjaro laser','سيكا':'سيلوتريكس مونجارو seca','seca':'سيكا سيلوتريكس مونجارو'});
+  if(typeof UPDATES!=='undefined') UPDATES.unshift([L('29 نوفمبر 2026','29 Nov 2026'),L('قسم جديد "العروض الحالية": الكلاينت طلب نركز في المكالمات على عروض الليزر وكورس سيلوتريكس وكورس مونجارو بس لحد ما نتقنهم. سعر ليزر الرجالة بقى 700 (من غير البطن والضهر)، واتضاف عرضين بالبطن والضهر (سيدات 850، رجال 1,000). وسكريبت مكالمة الحملة والداتا القديمة اتغير لهوك قصير.','New "Current focus offers" section: the client asked us to pitch only the laser offers, the Cellutrix course and the Mounjaro course until we master them. Men\'s laser is now 700 (without belly & back), plus two offers with belly & back (women 850, men 1,000). The campaign and old-data call scripts now open with a short hook.')]);
+}
+// existing cards that overlap the focus offers: point agents to the focus card
+{ const note=(id,ar,en)=>{ const o=OFFERS.find(x=>x.id===id); if(o) o.caution=L(ar,en)+(o.caution?' '+o.caution:''); };
+  ['mounjaro','eid_mounjaro'].forEach(id=>note(id,'⭐ العرض اللي بنركز عليه دلوقتي: كورس مونجارو 3 شهور بـ 2,800 (شوف "العروض الحالية").','⭐ The offer we pitch now: Mounjaro 3-month course at 2,800 (see "Current focus offers").'));
+  ['silutrix','silutrixabd','eid_cellutrix_chin','eid_abd_inj'].forEach(id=>note(id,'⭐ العرض اللي بنركز عليه دلوقتي: كورس سيلوتريكس شهر بـ 500 لأي منطقة (شوف "العروض الحالية").','⭐ The offer we pitch now: Cellutrix one-month course at 500 for any area (see "Current focus offers").')); }
+
+/* ---------------- the focus page ---------------- */
+const fo=id=>OFFERS.find(o=>o.id===id);
+const CARDS=[
+ {k:'laser',icon:'⚡',tone:'laser',title:L('ليزر إزالة الشعر — عروض عيد الاتحاد','Laser hair removal — Eid Al Etihad offers'),
+  sub:L('3 جلسات بجهاز كانديلا جنتل ماكس برو بلس (النسخة البيضا الأحدث)، وفيه تبريد بيخلي الجلسة أريح بكتير. متاح بالتقسيط مع تابي وتمارا.','3 sessions on the Candela GentleMax Pro Plus (the newest white version), with cooling for a much more comfortable session. Tabby and Tamara instalments available.'),
+  hook:L('بمناسبة عيد الاتحاد، عندنا عرض على ليزر إزالة الشعر بجهاز كانديلا: 3 جلسات فل بادي بـ 555 درهم بس.','For Eid Al Etihad we have a laser hair-removal offer on the Candela: 3 full-body sessions for only 555 AED.'),
+  ask:L('حضرتك عملتي ليزر قبل كده، ولا دي هتبقى أول مرة؟ وحابة الجسم كله بالبطن والضهر، ولا من غيرهم؟','Have you done laser before, or would this be your first time? Do you want the whole body with belly and back, or without?'),
+  pitch:L('العرض 3 جلسات فل بادي بجهاز كانديلا جنتل ماكس برو بلس، أحدث نسخة، وفيه تبريد بيخلي الجلسة أريح بكتير. من غير البطن والضهر بـ 555 درهم، ولو حابة البطن والضهر معاهم يبقوا 850 درهم، قبل الضريبة، وتقدري تقسّطي مع تابي أو تمارا.','The offer is 3 full-body sessions on the Candela GentleMax Pro Plus, the newest version, with cooling that makes it much more comfortable. Without belly and back it is 555 AED; with belly and back it is 850 AED, before VAT, and you can pay with Tabby or Tamara.'),
+  pitchMen:L('للرجالة: 3 جلسات فل بادي من غير البطن والضهر بـ 700 درهم، وبالبطن والضهر بـ 1,000 درهم، قبل الضريبة.','For men: 3 full-body sessions without belly and back for 700 AED, with belly and back for 1,000 AED, before VAT.'),
+  ids:['eid_laser_3','eid_laser_men_3','eid_laser_w_full','eid_laser_m_full'],qa:LASER_QA,
+  dont:L('متقولش "مضمون" ولا "من غير ألم خالص" ولا "أقوى 3 مرات". متوعدش بعدد جلسات أقل.','Never say "guaranteed", "no pain at all" or "3x stronger". Never promise fewer sessions.')},
+ {k:'cell',icon:'🔥',tone:'body',title:L('كورس إبرة سيلوتريكس لتذويب الدهون العنيدة','Cellutrix course for stubborn fat'),
+  sub:L('شهر كامل بـ 500 درهم: الإبرة + جلسة مساج ليمفاوي + متابعة تغذية كل أسبوع + 4 فحوصات على جهاز السيكا الألماني. لأي منطقة: البطن، الجنب، الدقن المزدوج، الدراعات، الضهر، الأفخاذ.','One full month for 500 AED: the injection + a lymphatic massage session + weekly nutrition follow-up + 4 scans on the German Seca device. Any area: belly, flanks, double chin, arms, back, thighs.'),
+  hook:L('عندنا دلوقتي كورس سيلوتريكس لتذويب الدهون العنيدة لمدة شهر كامل بـ 500 درهم بس، شامل الإبرة والمساج والمتابعة الغذائية.','We now have a one-month Cellutrix course for stubborn fat for only 500 AED, including the injection, massage and nutrition follow-up.'),
+  ask:L('ممكن أعرف إيه أكتر منطقة مضايقة حضرتك، البطن ولا الجنب ولا الدقن ولا الدراعات؟ وجربتي قبل كده دايت أو رياضة والمنطقة دي مش راضية تنزل؟','Which area bothers you most: belly, flanks, chin or arms? Have you tried diet or exercise and this area just won\'t go?'),
+  pitch:L('الكورس شامل 4 حاجات: إبرة سيلوتريكس الإسبانية الأصلية بتذوّب الدهون العنيدة في المنطقة نفسها وبتشد الجلد، وجلسة مساج ليمفاوي بتساعد الجسم يتخلص من الدهون المفتتة، ومتابعة تغذية كل أسبوع لمدة شهر، ودي ممكن تنزّلك من 4 لـ 8 كيلو في الشهر لو التزمتي بتعليمات الأخصائي، و4 فحوصات على جهاز السيكا الألماني نتابع بيهم النزول بالأرقام. وكل ده بـ 500 درهم بس قبل الضريبة.','The course has 4 parts: the original Spanish Cellutrix injection that dissolves stubborn fat in that exact area and firms the skin, a lymphatic massage session that helps the body clear the fat, weekly nutrition follow-up for a month, which can take off 4 to 8 kg a month if you follow the dietitian, and 4 German Seca scans to track it in numbers. All for only 500 AED before VAT.'),
+  extra:L('لو العميلة قالت الرجلين أو الأفخاذ: "وكمان بتساعد في مظهر السيلوليت في المنطقة دي."','If she mentions legs or thighs: "It also helps the look of cellulite in that area."'),
+  ids:['focus_cellutrix'],qa:CELL_QA,
+  dont:L('متقولش السعر لوحده، اربطه دايماً بالـ 4 حاجات. متقولش "من أول أسبوع" ولا "مضمون". لو سأل كام إبرة: "أغلب العملاء إبرة واحدة، والدكتور يحدد بعد فحص السيكا".','Never give the price alone; tie it to the 4 parts. Never say "from the first week" or "guaranteed". If asked how many injections: "most need one; the doctor decides after the Seca scan".')},
+ {k:'moun',icon:'⚖️',tone:'weight',title:L('كورس مونجارو الطبي المتكامل (3 شهور)','Complete medical Mounjaro course (3 months)'),
+  sub:L('2,800 درهم للـ 3 شهور (حوالي 933 في الشهر): إبر مونجارو الأصلية تكفي الكورس + متابعة طبية كل أسبوع + متابعة تغذية كل أسبوع + فحص سيكا كل أسبوع (12 فحص).','2,800 AED for 3 months (about 933 a month): original Mounjaro pens for the course + weekly medical follow-up + weekly nutrition follow-up + weekly Seca scan (12 scans).'),
+  hook:L('عندنا كورس المونجارو الطبي المتكامل: 3 شهور كاملة بالإبر والمتابعة الطبية والغذائية كل أسبوع بـ 2,800 درهم.','We have the complete medical Mounjaro course: 3 full months with the pens and weekly medical and nutrition follow-up for 2,800 AED.'),
+  ask:L('ممكن أعرف حضرتك حابة تنزلي كام كيلو تقريباً؟ وجربتي قبل كده دايت أو إبر ووزنك ثبت؟','Roughly how many kilos would you like to lose? Have you tried diets or injections before and your weight got stuck?'),
+  pitch:L('الفرق عندنا إنك مش بتاخدي إبرة وتمشي. الكورس شامل: إبر المونجارو الأصلية اللي تكفي الـ 3 شهور، ومتابعة مع الدكتور كل أسبوع يظبط الجرعة ويمنع التعب، ومتابعة تغذية كل أسبوع تحافظ على العضلات وتمنع الترهل، وفحص كل أسبوع على جهاز السيكا الألماني نشوف بيه النزول من الدهون بالأرقام. وكل ده للـ 3 شهور بـ 2,800 درهم قبل الضريبة.','The difference is you don\'t just take a pen and leave. The course includes original Mounjaro pens for the 3 months, the doctor every week to set the dose and avoid tiredness, weekly nutrition follow-up to protect muscle and prevent sagging, and a weekly German Seca scan to see the fat loss in numbers. All for 3 months at 2,800 AED before VAT.'),
+  extra:L('لو قالت جربت دايت أو إبر ووزنها ثبت: "ده طبيعي لما الجسم يتعوّد على نظام واحد أو الإبرة تتاخد من غير متابعة، وده بالظبط اللي الكورس بيحله."','If she says diets or pens stopped working: "That is normal when the body gets used to one plan or the pen is taken without follow-up, and that is exactly what the course solves."'),
+  ids:['focus_mounjaro'],qa:MOUN_QA,
+  dont:L('دوا بروشتة: متتكلمش عن جرعات ولا تقول إنه مناسب للعميل، الدكتور هو اللي يقرر. متقولش "مضمون" ولا "آمن 100%". أرقام النزول تتقال بس لو العميل سأل، ومعاها "حسب الالتزام، والدكتور بيحدد". ممنوع للحامل والمرضع.','Prescription medicine: never talk about doses or say it suits the customer; the doctor decides. Never say "guaranteed" or "100% safe". Quote weight-loss numbers only if asked, with "if you follow the plan, the doctor decides". Not for pregnancy or breastfeeding.')}
+];
+let OPEN=(function(){ try{ return JSON.parse(localStorage.getItem('kf-open')||'null')||{}; }catch(e){ return {}; } })();
+function waText(c){ const os=c.ids.map(fo).filter(Boolean);
+  const lines=os.map(o=>'• '+(EN?(o.en||o.ar):o.ar).replace(/ — .*$/,'')+': '+o.price+' '+L('درهم','AED'));
+  return L('أهلاً بحضرتك من مركز H&P الطبي ✨','Hello from H&P Medical Center ✨')+'\n'+c.title+'\n'+lines.join('\n')+(c.k!=='laser'?'\n'+L('شامل: ','Includes: ')+os[0].pn:'')+'\n'+L('الاستشارة الأولى مع الدكتور مجانية. تحبي أحجزلك ميعاد؟','The first consultation with the doctor is free. Shall I book you an appointment?'); }
+function cp(t,lbl){ return `<button class="copy" data-a="copy" data-t="${e_(t)}">${lbl||L('نسخ','Copy')}</button>`; }
+function line(lbl,t,cls){ return `<div class="kf-line ${cls||''}"><div class="kf-ll"><span>${lbl}</span>${cp(t)}</div><p>${e_(t)}</p></div>`; }
+function cardHtml(c){
+  const os=c.ids.map(fo).filter(Boolean), open=!!OPEN[c.k];
+  const prices=c.k==='laser'
+    ? `<table class="kf-tbl"><thead><tr><th>${L('3 جلسات','3 sessions')}</th><th>${L('سيدات','Women')}</th><th>${L('رجال','Men')}</th></tr></thead><tbody>
+        <tr><td>${L('فل بادي من غير البطن والضهر','Full body without belly & back')}</td><td><b>555</b></td><td><b>700</b></td></tr>
+        <tr><td>${L('فل بادي بالبطن والضهر','Full body with belly & back')}</td><td><b>850</b></td><td><b>1,000</b></td></tr></tbody></table><div class="kf-mut">${L('بالدرهم، قبل الضريبة','AED, before VAT')}</div>`
+    : `<div class="kf-price"><b>${e_(os[0]?os[0].price:'')}</b> ${L('درهم','AED')} <span class="kf-mut">${L('قبل الضريبة','before VAT')}</span></div><ul class="kf-inc">${String(os[0]?os[0].pn:'').split(' + ').map(x=>`<li>${e_(x)}</li>`).join('')}</ul>`;
+  return `<article class="kf-card t-${c.tone}" id="kf-${c.k}">
+   <header><span class="kf-ic" aria-hidden="true">${c.icon}</span><div><h3>${e_(c.title)}</h3><p>${e_(c.sub)}</p></div></header>
+   <div class="kf-body"><div class="kf-left">${prices}</div>
+    <div class="kf-right">${line(L('1. الهوك (أول جملة بعد ما تعرّف نفسك)','1. Hook (first line after you introduce yourself)'),c.hook,'is-hook')}${line(L('2. سؤال الاحتياج','2. Need question'),c.ask)}${line(L('3. اعرض العرض واربطه بالاحتياج','3. Pitch, tied to the need'),c.pitch)}${c.pitchMen?line(L('لو العميل راجل','If the customer is a man'),c.pitchMen):''}${c.extra?line(L('جملة إضافية','Extra line'),c.extra):''}</div></div>
+   <div class="kf-dont">⛔ ${e_(c.dont)}</div>
+   <div class="kf-acts">${cp(waText(c),'📲 '+L('انسخ رسالة واتساب','Copy WhatsApp message'))}${os.map(o=>`<button class="ib" data-a="go" data-v="o-${e_(o.id)}">${L('كارت العرض','Offer card')}: ${e_(o.price)}</button>`).join('')}<button class="ib" data-kf="qa" data-v="${c.k}" aria-expanded="${open}">${open?'▲':'▼'} ${L('أسئلة العميل وردودها','Customer questions & answers')} (${c.qa.length})</button></div>
+   ${open?`<div class="kf-qa">${c.qa.map(([q,a])=>`<div class="kf-q"><b>${e_(q)}</b><div class="kf-a"><p>${e_(a)}</p>${cp(a)}</div></div>`).join('')}</div>`:''}
+  </article>`;
+}
+function focusHtml(){
+  return `<section id="focus" class="kf"><div class="kf-hero"><div class="eyebrow">⭐ ${L('العروض الحالية','Current focus offers')}</div>
+    <h2>${L('بنكلم العملاء في الخدمات دي بس دلوقتي','These are the only services we pitch on calls now')}</h2>
+    <p>${L('الكلاينت طلب نركز على عدد محدود من الخدمات لحد ما نتقنهم: ليزر إزالة الشعر، وكورس سيلوتريكس، وكورس مونجارو. ابدأ المكالمة بالهوك، واسأل سؤال الاحتياج، واعرض العرض. لو العميل سأل عن خدمة تانية، دوّر عليها في بوصلة عادي (البحث أو "العروض والأسعار").','The client wants us to focus on a few services until we master them: laser hair removal, the Cellutrix course and the Mounjaro course. Open with the hook, ask the need question, then pitch. If the customer asks about another service, search Bousla as usual (search box or "Offers & prices").')}</p>
+    <div class="kf-steps"><span>1️⃣ ${L('عرّف نفسك والمركز في جملة','Introduce yourself and the center in one line')}</span><span>2️⃣ ${L('الهوك: العرض في جملة','Hook: the offer in one line')}</span><span>3️⃣ ${L('سؤال الاحتياج','Need question')}</span><span>4️⃣ ${L('العرض والاستشارة المجانية واختيارين','Pitch, free consultation, two time options')}</span><span>5️⃣ ${L('بعد الحجز: باقي خدماتنا في جملة','After booking: our other services in one line')}</span></div>
+    <div class="kf-jump">${CARDS.map(c=>`<button class="kp-chip" data-a="go" data-v="kf-${c.k}">${c.icon} ${e_(c.title.replace(/ — .*$/,'').replace(/ \(.*\)$/,''))}</button>`).join('')}<button class="kp-chip" data-a="go" data-v="flow-0">📞 ${L('سكريبت المكالمة','Call script')}</button><button class="kp-chip" data-a="go" data-v="offers">🗂 ${L('كل العروض والخدمات','All offers & services')}</button></div>
+    <div class="kf-mut">${L('اتحدّث','Updated')}: ${L('29 نوفمبر 2026','29 Nov 2026')}</div></div>
+   ${CARDS.map(cardHtml).join('')}
+   <div class="panel kf-other"><b>💬 ${L('بعد ما العميل يحجز أو يقتنع: عرّفه بباقي خدماتنا في جملة','After the customer books or is convinced: mention our other services in one line')}</b>
+    ${line(L('قول','Say'),L('وحبيت أعرّف حضرتك إن المركز عنده كمان خدمات للبشرة والبوتوكس والفيلر ونحت القوام، ولو حابة تعرفي عنها أكتر، الدكتور يوضحلك في الاستشارة، أو أبعتلك التفاصيل على الواتساب.','I\'d also like you to know the center offers skin care, Botox, fillers and body contouring. If you\'d like to know more, the doctor can explain at the consultation, or I can send you the details on WhatsApp.'))}
+    <div class="kf-mut">${L('متشرحش الخدمات التانية ولا تقول أسعارها غير لو العميل سأل. ولو سأل، دوّر عليها في بوصلة زي ما بتعمل.','Don\'t explain the other services or quote their prices unless the customer asks. If they do, look them up in Bousla as usual.')}</div></div>
+  </section>`;
+}
+SEC.focus=focusHtml;
+if(!VIEWS.some(v=>v[0]==='focus')) VIEWS.unshift(['focus',L('⭐ العروض الحالية','⭐ Current focus offers'),['focus']]);
+// landing page: open "focus" when the link has no #section
+if(!(location.hash||'').slice(1)) VIEW='focus';
+// banner on the home and offers pages
+const banner=()=>`<a class="kf-banner" href="#focus" data-kf="view" data-v="focus"><span>⭐</span><b>${L('العروض الحالية: ليزر عيد الاتحاد + سيلوتريكس 500 + مونجارو 2,800','Current focus: Eid laser + Cellutrix 500 + Mounjaro 2,800')}</b><em>${L('افتح','Open')} ${EN?'→':'←'}</em></a>`;
+['home','offers'].forEach(k=>{ if(SEC[k]){ const f=SEC[k]; SEC[k]=function(){ return banner()+f.apply(this,arguments); }; } });
+
+document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-kf]'); if(!b) return; const k=b.dataset.kf;
+  if(k==='qa'){ ev.preventDefault(); OPEN[b.dataset.v]=!OPEN[b.dataset.v]; try{ localStorage.setItem('kf-open',JSON.stringify(OPEN)); }catch(e){} renderMain(); setTimeout(()=>{ const c=document.getElementById('kf-'+b.dataset.v); if(c) c.scrollIntoView({block:'nearest'}); },0); }
+  else if(k==='view'){ ev.preventDefault(); ev.stopPropagation(); setView(b.dataset.v); }
+},true);
+
+/* ---------------- call scripts: short hook on the focus services ---------------- */
+if(typeof FLOWS!=='undefined'&&FLOWS.length>=2){
+  const DOCS=L('اعرض الاستشارة المجانية واقفل باختيارين. قول اسم الدكتور حسب الخدمة: الليزر والسيلوتريكس مع د. ياسمين درويش، أخصائية الجلدية والتجميل وخبرتها أكتر من 10 سنين. المونجارو والتغذية مع د. وليد شمحوط، أخصائي التغذية العلاجية.','Offer the free consultation and close with two choices. Name the doctor by service: laser and Cellutrix with Dr. Yasmine Darwish, dermatology and aesthetics specialist with 10+ years; Mounjaro and nutrition with Dr. Waleed Shamhot, clinical nutrition specialist.');
+  const DOCSAY=L('أول خطوة إن حضرتك تشرفينا في المركز، والاستشارة الأولى مع الدكتور مجانية، وهو اللي بيحدد الأنسب لحضرتك. يناسبك بكرة الساعة 5 العصر، ولا 8 بالليل؟ (في الفجيرة: "الاستشارة بـ 200 درهم، وبتتخصم من سعر الباكدج أو الخدمة لو حجزتي بعدها.")','The first step is to visit us; the first consultation with the doctor is free, and the doctor decides what suits you best. Would tomorrow at 5 pm or 8 pm suit you? (Fujairah: "The consultation is 200 AED, deducted from the package or service if you book after it.")');
+  const C=CARDS.reduce((m,c)=>(m[c.k]=c,m),{});
+  const pitchSteps=[
+    [L('لو ليزر: اعرض العرض واربطه باللي قالته (أول مرة، أو عايزة البطن والضهر). للرجالة قول أسعار الرجالة.','If laser: pitch and tie it to what she said (first time, or wants belly and back). For men, give the men\'s prices.'),C.laser.pitch],
+    [L('لو سيلوتريكس: اربط الكورس بالمنطقة اللي قالتها. متقولش الـ 500 لوحدها، قول الـ 4 حاجات اللي في الكورس.','If Cellutrix: tie the course to the area she named. Never say 500 alone; list the 4 parts of the course.'),C.cell.pitch],
+    [L('لو مونجارو: اربط الكورس بالهدف اللي قالته. متتكلمش عن جرعات، وأرقام النزول بس لو سألت ومعاها "حسب الالتزام".','If Mounjaro: tie the course to her goal. No doses; quote weight-loss numbers only if asked, with "if you follow the plan".'),C.moun.pitch]
+  ];
+  const tail=f=>{ const i=f.steps.findIndex(s=>/^(لو مترددة|If (she is )?hesitat)/i.test(s[0])); return i>=0?f.steps.slice(i):[]; };
+  const fix=steps=>{ // after booking: cross-sell only inside the focus list, then mention the other services in one line
+    const out=[]; steps.forEach(s=>{
+      if(/Cross-sell/i.test(s[0])){ out.push([L('بعد التأكيد: اعرض خدمة تانية من العروض الحالية بس (مثلاً ليزر مع سيلوتريكس، أو مونجارو مع سيلوتريكس للمنطقة العنيدة). الدكتور هو اللي يحدد.','After confirming: offer one more service from the focus list only (e.g. laser with Cellutrix, or Mounjaro with Cellutrix for a stubborn area). The doctor decides.'),L('وعلى فكرة يا فندم، عندنا كمان عرض على [خدمة من العروض الحالية] بـ [السعر] درهم قبل الضريبة، وممكن تعمليها في نفس الزيارة. تحبي أضيفهالك؟','By the way, we also have an offer on [focus service] at [price] AED before VAT, and you can do it on the same visit. Shall I add it?')]);
+        out.push([L('بعد التأكيد: عرّف العميل إن عندنا خدمات تانية في جملة واحدة. متشرحش ولا تقول أسعار غير لو سأل، ولو سأل دوّر في بوصلة عادي.','After confirming: tell the customer in one line that we have other services. Don\'t explain them or quote prices unless asked; if asked, look them up in Bousla as usual.'),L('وحبيت أعرّف حضرتك إن المركز عنده كمان خدمات للبشرة والبوتوكس والفيلر ونحت القوام، ولو حابة تعرفي عنها أكتر، الدكتور يوضحلك في الاستشارة، أو أبعتلك التفاصيل على الواتساب.','I\'d also like you to know the center offers skin care, Botox, fillers and body contouring. If you\'d like to know more, the doctor can explain at the consultation, or I can send you the details on WhatsApp.')]); }
+      else out.push(s); }); return out; };
+  const greet=L('صباح الخير / مساء الخير، معايا أستاذة [الاسم]؟ أهلاً بحضرتك، معاكي [اسمك] من مركز H&P الطبي في أبوظبي.','Good morning / Good evening, am I speaking with Ms [name]? Hello, this is [your name] from H&P Medical Center in Abu Dhabi.');
+  const camp={t:L('ليد جديدة من حملة (العروض الحالية)','New campaign lead (focus offers)'),steps:[
+    [L('عرّف نفسك والمركز في جملة واحدة، واتأكد إنك بتكلم الشخص الصح. متعرّفش بكل خدمات المركز، ومتسألش "الوقت مناسب؟" (طلب الكلاينت).','Introduce yourself and the center in one line and check you have the right person. Don\'t list the center\'s services, and never ask "is this a good time?" (client\'s request).'),greet],
+    [L('لو سأل عن الليزر: الهوك + سؤال الاحتياج في نفس الجملة.','If they asked about laser: hook + need question together.'),L('حضرتك كنتي سألتي معانا عن الليزر، و','You asked us about laser, and ')+C.laser.hook.replace(/^بمناسبة/,'بمناسبة').replace(/^For/,'for')+' '+C.laser.ask],
+    [L('لو سأل عن سيلوتريكس أو تذويب الدهون: الهوك + سؤال الاحتياج.','If they asked about Cellutrix or fat dissolving: hook + need question.'),L('حضرتك كنتي سألتي معانا عن إبرة سيلوتريكس، و','You asked us about the Cellutrix injection, and ')+C.cell.hook.replace(/^عندنا/,'عندنا').replace(/^We/,'we')+' '+C.cell.ask.replace(/ وجربتي.*$/,'').replace(/ Have you tried.*$/,'')],
+    [L('لو سأل عن مونجارو أو إنقاص الوزن: الهوك + سؤال الاحتياج.','If they asked about Mounjaro or weight loss: hook + need question.'),L('حضرتك كنتي سألتي معانا عن المونجارو، و','You asked us about Mounjaro, and ')+C.moun.hook.replace(/^We/,'we')+' '+C.moun.ask.replace(/ وجربتي.*$/,'').replace(/ Have you tried.*$/,'')],
+    [L('لو سأل عن خدمة مش في العروض الحالية: ساعده عادي من بوصلة (البحث أو "العروض والأسعار")، وبعدها اعرض عليه عرض من العروض الحالية لو يناسبه.','If they asked about a service outside the focus list: help as usual from Bousla (search or "Offers & prices"), then offer a focus offer if it fits.'),''],
+    ...pitchSteps,
+    [DOCS,DOCSAY],
+    ...fix(tail(FLOWS[0]))
+  ]};
+  const old={t:L('داتا قديمة (العروض الحالية)','Old data (focus offers)'),steps:[
+    [L('عرّف نفسك والمركز في جملة واحدة، واتأكد إنك بتكلم الشخص الصح. متسألش "الوقت مناسب؟".','Introduce yourself and the center in one line and check you have the right person. Never ask "is this a good time?".'),greet],
+    [L('الهوك: متقولش "حضرتك سألتي عن كذا"، ومتعرّفش بكل خدمات المركز. اذكر العروض الحالية بس واسأل سؤال اختيار.','Hook: don\'t say "you asked about…" and don\'t list all services. Name the focus offers only and ask a choice question.'),L('بكلم حضرتك علشان عندنا دلوقتي عروض خاصة على ليزر إزالة الشعر، وإبرة تذويب الدهون العنيدة، وكورس المونجارو لإنقاص الوزن. حضرتك مهتمة بأنهي واحد فيهم أكتر؟','I\'m calling because we have special offers now on laser hair removal, a stubborn-fat injection and the Mounjaro weight-loss course. Which one interests you most?')],
+    [L('لو قالت "أنا كنت بتعامل معاكم قبل كده": اسألها عن تجربتها. لو اشتكت، وقّف البيع وابعت إيميل شكوى.','If she says she was a customer before: ask about her experience. If she complains, stop selling and send a complaint email.'),L('ممكن أعرف حضرتك كنتي عاملة إيه، وكانت التجربة عاملة إيه؟','May I ask what you had done with us, and how was the experience?')],
+    [L('لو اختارت الليزر: قول العرض واسأل سؤال الاحتياج.','If she picks laser: give the offer and ask the need question.'),C.laser.hook+' '+C.laser.ask],
+    [L('لو اختارت تذويب الدهون: قول العرض واسأل عن المنطقة.','If she picks fat dissolving: give the offer and ask about the area.'),C.cell.hook+' '+C.cell.ask],
+    [L('لو اختارت إنقاص الوزن: قول العرض واسأل عن الهدف.','If she picks weight loss: give the offer and ask about the goal.'),C.moun.hook+' '+C.moun.ask],
+    [L('لو مش مهتمة بأي واحد منهم: اسأل عن اللي يهمها ودوّر في بوصلة عادي.','If none of them interests her: ask what she is interested in and look it up in Bousla as usual.'),L('ولا يهمك يا فندم. ممكن أعرف إيه أكتر حاجة حضرتك حابة تهتمي بيها دلوقتي؟','No problem at all. What would you most like to take care of at the moment?')],
+    ...pitchSteps,
+    [DOCS,DOCSAY],
+    ...fix(tail(FLOWS[1]))
+  ]};
+  FLOWS[0]=camp; FLOWS[1]=old;
+  if(typeof CALLCK!=='undefined'){ if(CALLCK.NEW) CALLCK.NEW.t=L('ليد جديدة من حملة (العروض الحالية)','New campaign lead (focus offers)'); if(CALLCK.OLDDATA) CALLCK.OLDDATA.t=L('داتا قديمة (العروض الحالية)','Old data (focus offers)'); }
+}
+
+/* ---------------- styles ---------------- */
+const css=`
+.kf-banner{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:12px 16px;border-radius:14px;text-decoration:none;color:var(--ink);background:linear-gradient(90deg,var(--amber-soft),var(--rose-soft));border:1px solid var(--line);font-size:15px}
+.kf-banner b{flex:1;min-width:0}.kf-banner em{font-style:normal;color:var(--rose);font-weight:700;white-space:nowrap}
+.kf{display:grid;gap:16px}
+.kf-hero{background:linear-gradient(135deg,var(--head),var(--head2));color:var(--head-ink);border-radius:16px;padding:20px 22px;display:grid;gap:10px}
+.kf-hero h2{margin:0;font-family:var(--d);font-size:clamp(20px,2.4vw,26px);line-height:1.35;color:var(--head-ink)}
+.kf-hero p{margin:0;opacity:.9;max-width:78ch}.kf-hero .eyebrow{color:#F3C969;font-weight:700}
+.kf-hero .kf-mut{color:var(--head-ink);opacity:.7}
+.kf-steps{display:flex;flex-wrap:wrap;gap:6px}.kf-steps span{background:rgba(255,255,255,.1);border-radius:999px;padding:5px 11px;font-size:13px}
+.kf-jump{display:flex;flex-wrap:wrap;gap:6px}
+.kf-jump .kp-chip,.kf-jump button{background:rgba(255,255,255,.14);color:var(--head-ink);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer;min-height:36px}
+.kf-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:12px;border-inline-start:5px solid var(--kf-c,var(--rose));scroll-margin-top:calc(var(--hh) + 12px)}
+.kf-card.t-laser{--kf-c:var(--blue);--kf-s:var(--blue-soft)}.kf-card.t-body{--kf-c:var(--rose);--kf-s:var(--rose-soft)}.kf-card.t-weight{--kf-c:var(--sage);--kf-s:var(--sage-soft)}
+.kf-card header{display:flex;gap:12px;align-items:flex-start}
+.kf-ic{font-size:24px;width:46px;height:46px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--kf-s,var(--soft))}
+.kf-card h3{margin:0 0 2px;font-family:var(--d);font-size:18px;line-height:1.4}.kf-card header p{margin:0;color:var(--muted);font-size:14px}
+.kf-body{display:grid;gap:14px;grid-template-columns:minmax(220px,300px) minmax(0,1fr)}
+@media (max-width:760px){.kf-body{grid-template-columns:1fr}}
+.kf-left{display:grid;gap:8px;align-content:start}
+.kf-price{font-size:15px}.kf-price b{font-size:34px;font-family:var(--m);color:var(--kf-c);line-height:1}
+.kf-inc{margin:0;padding-inline-start:18px;display:grid;gap:3px;font-size:14px}
+.kf-tbl{width:100%;border-collapse:collapse;font-size:14px}.kf-tbl th,.kf-tbl td{border:1px solid var(--line);padding:7px 8px;text-align:center}.kf-tbl td:first-child{text-align:start}
+.kf-tbl th{background:var(--kf-s,var(--soft))}.kf-tbl b{font-family:var(--m);font-size:17px;color:var(--kf-c)}
+.kf-mut{color:var(--muted);font-size:12.5px}
+.kf-right{display:grid;gap:8px}
+.kf-line{background:var(--sage-soft);border-radius:12px;padding:8px 12px}.kf-line.is-hook{background:var(--kf-s,var(--sage-soft));outline:2px solid var(--kf-c)}
+.kf-line p{margin:2px 0 0;font-size:15px;line-height:1.75}
+.kf-ll{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.kf-dont{background:var(--red-soft);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.kf-acts{display:flex;flex-wrap:wrap;gap:6px}
+.kf-qa{display:grid;gap:8px}.kf-q{border:1px solid var(--line);border-radius:12px;padding:8px 12px}.kf-q b{display:block;margin-bottom:2px}
+.kf-a{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.kf-a p{margin:0;font-size:14.5px}
+.kf-other .kf-line{margin-top:6px}
+`;
+const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+})();

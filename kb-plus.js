@@ -32,10 +32,10 @@ const T=EN?{
   theme:'Theme',themes:{auto:'Auto',light:'Light',dark:'Dark'},kbd:'Quick search',
   palPh:'Search pages, offers, tools… (Ctrl K)',palViews:'Pages',palActs:'Actions',palHits:'In the guide',palNone:'Nothing found. Try another word.',
   acts:{noor:'Ask Noor',call:'Call assistant (checklist)',quote:'Price calculator',wiz:'Call outcome (Odoo)',theme:'Switch light / dark',en:'النسخة العربي',study:'Start a quick review',compare:'Compare two services'},
-  bottom:{home:'Home',offers:'Offers',noor:'Noor',study:'Study',more:'More'},
+  bottom:{home:'Home',focus:'Focus',offers:'Offers',noor:'Noor',study:'Study',more:'More'},
   hello:h=>h<12?'Good morning':h<17?'Good afternoon':'Good evening',
   heroSub:'Everything for the call in one place. Search with Ctrl K or ask Noor.',
-  heroCards:[['offers','Offers & prices','Every offer, price and gift'],['branches','Branches & hours','Open now? Which doctor is in?'],['sell','Service 360°','Price, upsell and cross-sell together'],['fit','What does the customer want?','Pick the concern, get the right offer'],['compare','Compare services','Side by side, with what to say'],['study','Study','Smart flashcards from the guide']],
+  heroCards:[['focus','Current focus offers','The only services we pitch now'],['offers','Offers & prices','Every offer, price and gift'],['branches','Branches & hours','Open now? Which doctor is in?'],['sell','Service 360°','Price, upsell and cross-sell together'],['fit','What does the customer want?','Pick the concern, get the right offer'],['compare','Compare services','Side by side, with what to say'],['study','Study','Smart flashcards from the guide']],
   recent:'Recently opened',studyProg:'Your study progress',studyGo:'Continue studying',tipT:'Tip of the day',
   confirmed:'confirmed',
   cmp:{eyebrow:'Side by side',title:'Compare services',intro:'Pick up to 3 offers. Prices and details come live from the offers sheet.',presets:'Ready comparisons',pick:'Pick offers',max:'You can compare 3 at most. Remove one first.',
@@ -67,10 +67,10 @@ const T=EN?{
   theme:'الشكل',themes:{auto:'تلقائي',light:'فاتح',dark:'غامق'},kbd:'بحث سريع',
   palPh:'دوّر على صفحة أو عرض أو أداة… (Ctrl K)',palViews:'الصفحات',palActs:'أوامر',palHits:'في الدليل',palNone:'مفيش نتايج. جرب كلمة تانية.',
   acts:{noor:'اسأل نور',call:'مساعد المكالمة (تشيك ليست)',quote:'حاسبة الأسعار',wiz:'نتيجة المكالمة (أودوو)',theme:'غيّر فاتح / غامق',en:'English version',study:'ابدأ مراجعة سريعة',compare:'قارن خدمتين'},
-  bottom:{home:'الرئيسية',offers:'العروض',noor:'نور',study:'ذاكر',more:'المزيد'},
+  bottom:{home:'الرئيسية',focus:'الحالية',offers:'العروض',noor:'نور',study:'ذاكر',more:'المزيد'},
   hello:h=>h<12?'صباح الخير':'مساء الخير',
   heroSub:'كل اللي محتاجه في المكالمة في مكان واحد. دوّر بـ Ctrl K أو اسأل نور.',
-  heroCards:[['offers','العروض والأسعار','كل عرض بسعره وهديته'],['branches','الفروع والمواعيد','مفتوح دلوقتي؟ ومين من الدكاترة موجود؟'],['sell','الخدمة 360°','السعر والأب سيل والكروس سيل مع بعض'],['fit','العميل عايز إيه؟','اختار مشكلته يطلعلك العرض المناسب'],['compare','قارن الخدمات','جنب بعض، ومعاها تقول إيه'],['study','ذاكر','كروت مذاكرة ذكية من الدليل']],
+  heroCards:[['focus','العروض الحالية','الخدمات اللي بنكلم فيها العملاء دلوقتي'],['offers','العروض والأسعار','كل عرض بسعره وهديته'],['branches','الفروع والمواعيد','مفتوح دلوقتي؟ ومين من الدكاترة موجود؟'],['sell','الخدمة 360°','السعر والأب سيل والكروس سيل مع بعض'],['fit','العميل عايز إيه؟','اختار مشكلته يطلعلك العرض المناسب'],['compare','قارن الخدمات','جنب بعض، ومعاها تقول إيه'],['study','ذاكر','كروت مذاكرة ذكية من الدليل']],
   recent:'آخر حاجات فتحتها',studyProg:'تقدّمك في المذاكرة',studyGo:'كمّل مذاكرة',tipT:'معلومة النهارده',
   confirmed:'مؤكد',
   cmp:{eyebrow:'جنب بعض',title:'قارن الخدمات',intro:'اختار لحد 3 عروض. الأسعار والتفاصيل جاية من شيت العروض أول بأول.',presets:'مقارنات جاهزة',pick:'اختار العروض',max:'تقدر تقارن 3 بس. شيل واحد الأول.',
@@ -135,7 +135,7 @@ const ic=(k,s)=>`<svg class="kp-i" width="${s||18}" height="${s||18}" viewBox="0
 
 /* ---------------- groups ---------------- */
 const GROUPS=[
- ['call',['home','cockpit','offers','branches','sell','fit','compare','services','calls','odoo']],
+ ['call',['focus','home','cockpit','offers','branches','sell','fit','compare','services','calls','odoo']],
  ['req',['wa','booking','follow','aux','complaint']],
  ['learn',['study','quiz','lang']],
  ['team',['qaaudit','ask','dash','todo','edit']]
@@ -321,7 +321,7 @@ function crossFor(id){ return (XS[id]||[]).filter(c=>c.o!==id&&has(c.o)).map(c=>
     `Since you mentioned ${c.k}, we have ${o.ar} ${priceSay(o)}, with a gift of your choice. The doctor can check it in the same free consultation. Shall I note it on your booking?`)}; }); }
 function upFor(id){ return (UP[id]||[]).map(f=>{try{return f()}catch(e){return null}}).filter(Boolean); }
 const NOGIFT=new Set(['gcell','hydra','oxy','ud_beauty','ud_euro','ud_neck','ud_hands','ud_polynova','ud_massage']); // no gift: G Cell gift unconfirmed; HydraFacial/OxyGeneo are gift options themselves
-function waFor(o){ const d=typeof waDesc==='function'?waDesc(o,LANG!=='en'):''; return o.ar+'\n'+(d?'✨ '+d+'\n':'')+(o.st==='ok'?'• '+o.price+' '+AED+(o.pn?' ('+o.pn+')':''):'• '+T.cmp.waNoPrice)+'\n'+(NOGIFT.has(o.id)?'':L('• معاه هدية حضرتك تختاريها\n','• With a gift of your choice\n'))+L('• الاستشارة الأولى مجانية، والدكتور هيحدد الأنسب ليكي','• The first consultation is free, and the doctor will decide what suits you best'); }
+function waFor(o){ const d=typeof waDesc==='function'?waDesc(o,LANG!=='en'):''; return o.ar+'\n'+(d?'✨ '+d+'\n':'')+(o.st==='ok'?'• '+o.price+' '+AED+(o.pn?' ('+o.pn+')':''):'• '+T.cmp.waNoPrice)+'\n'+((NOGIFT.has(o.id)||o.nogift)?'':L('• معاه هدية حضرتك تختاريها\n','• With a gift of your choice\n'))+L('• الاستشارة الأولى مجانية، والدكتور هيحدد الأنسب ليكي','• The first consultation is free, and the doctor will decide what suits you best'); }
 let SVCID=store.get('kp-svc','nabota'); let SVCCAT='all';
 const STEPS=EN?[
  ['Close the main need first','Price, gift and a booking time for what they called about. Don\'t add anything before that.'],
@@ -584,8 +584,8 @@ function renderSide(){
 }
 const bottom=document.createElement('nav'); bottom.className='kp-bottom'; bottom.setAttribute('aria-label',L('تنقل سريع','Quick navigation')); document.body.appendChild(bottom);
 function renderBottom(){
-  const it=[['home','home',T.bottom.home],['offers','offers',T.bottom.offers],['noor','noor',T.bottom.noor],['study','study',T.bottom.study],['more','more',T.bottom.more]];
-  bottom.innerHTML=it.map(([id,i,t])=>`<button data-kp="bn" data-v="${id}" class="${(VIEW===id)||(id==='more'&&!['home','offers','study'].includes(VIEW))?'on':''} ${id==='noor'?'mid':''}">${ic(i,id==='noor'?24:20)}<span>${t}</span></button>`).join('');
+  const it=[['focus','spark',T.bottom.focus],['offers','offers',T.bottom.offers],['noor','noor',T.bottom.noor],['study','study',T.bottom.study],['more','more',T.bottom.more]];
+  bottom.innerHTML=it.map(([id,i,t])=>`<button data-kp="bn" data-v="${id}" class="${(VIEW===id)||(id==='more'&&!['focus','offers','study'].includes(VIEW))?'on':''} ${id==='noor'?'mid':''}">${ic(i,id==='noor'?24:20)}<span>${t}</span></button>`).join('');
 }
 const sheet=document.createElement('div'); sheet.className='kp-sheet'; sheet.hidden=true; document.body.appendChild(sheet);
 function openSheet(){ sheet.innerHTML=`<div class="kp-sheet-bg" data-kp="sheet-x"></div><div class="kp-sheet-in" role="dialog" aria-modal="true"><div class="kp-grab"></div>${groupsHtml()}<div class="kp-sfoot"><div class="kp-theme">${TH.map(t=>`<button data-kp="theme" data-v="${t}" class="${THEME===t?'on':''}">${ic(t==='auto'?'auto':t==='light'?'sun':'moon',15)} ${T.themes[t]}</button>`).join('')}</div>${INSTALL?`<button class="kp-btn" data-kp="install">${ic('install',16)} ${T.install}</button>`:''}</div></div>`; sheet.hidden=false; }
