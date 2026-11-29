@@ -356,7 +356,7 @@ if(typeof FLOWS!=='undefined'&&FLOWS.length>=2){
 /* ---------------- in-page filter on long sections (29 Nov) ----------------
    Type a word and only the matching items stay: objections, services guide, offers,
    call-script steps, Gulf dictionary, terms, pronunciation. */
-const FLT={objections:'.obj',products:'article.prod',offers:'article.offer',flows:'li.ks-st',gulf:'tbody tr',terms:'tbody tr, .term, dl > div',pron:'tbody tr'};
+const FLT={prices:'tbody tr',disp:'tbody tr',doctors:'tbody tr',center:'tbody tr',todo:'li',updates:'.audit-card, li, tbody tr',objections:'.obj',products:'article.prod',offers:'article.offer',flows:'li.ks-st',gulf:'.gl > .g',terms:'.gl > .g',pron:'.gl > .g'};
 const FLTQ={};
 function applyFilter(sec){ const id=sec.id, sel=FLT[id]; const q=nz(FLTQ[id]||''); const items=[...sec.querySelectorAll(sel)]; let n=0;
   items.forEach(it=>{ const ok=!q||q.split(/\s+/).every(w=>has_(nz(it.textContent),w)); it.classList.toggle('kf-hide',!ok); if(ok) n++; });
@@ -365,9 +365,42 @@ function addFilters(){ Object.keys(FLT).forEach(id=>{ const sec=document.getElem
     const items=sec.querySelectorAll(FLT[id]); if(items.length<6) return; const sh=sec.querySelector('.sh')||sec.firstElementChild; if(!sh) return;
     const lab=document.createElement('label'); lab.className='kf-filter'; lab.innerHTML=`🔎<input type="search" data-kff="${id}" autocomplete="off" placeholder="${L('فلتر في الصفحة دي… اكتب كلمة','Filter this page… type a word')}" aria-label="${L('فلتر','Filter')}" value="${e_(FLTQ[id]||'')}"><small></small>`;
     sh.appendChild(lab); applyFilter(sec); }); }
-const wrapRM=()=>{ const _rm=renderMain; renderMain=function(){ _rm.apply(this,arguments); try{ addFilters(); }catch(e){} }; try{ addFilters(); }catch(e){} };
+const wrapRM=()=>{ const _rm=renderMain; renderMain=function(){ _rm.apply(this,arguments); navAll(); try{ addFilters(); }catch(e){} }; navAll(); try{ addFilters(); }catch(e){} wrapGo(); };
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wrapRM); else setTimeout(wrapRM,0);
-document.addEventListener('input',ev=>{ const id=ev.target&&ev.target.dataset&&ev.target.dataset.kff; if(!id) return; FLTQ[id]=ev.target.value.trim(); const sec=document.getElementById(id); if(sec) applyFilter(sec); });
+document.addEventListener('input',ev=>{ const id=ev.target&&ev.target.dataset&&ev.target.dataset.kff; if(!id) return; FLTQ[id]=ev.target.value.trim(); const sec=document.getElementById(id); if(id==='products') applyProd(); if(sec) applyFilter(sec); });
+
+
+/* ---------------- faster navigation everywhere (29 Nov) ----------------
+   1) Pages with several sections show one section at a time, with tabs on top.
+   2) The services guide shows one service at a time (the chips switch it; typing in the filter shows all matches).
+   3) Focus offers get a ⭐ badge in the offers list. */
+if(typeof offerHtml==='function'){ const _oh=offerHtml; window.offerHtml=offerHtml=function(o){ let h=_oh.apply(this,arguments); if(o&&o.focus){ const star=`<span class="chip c-focus">⭐ ${L('العروض الحالية','Focus offer')}</span>`; h=o.camp==='focus'?h.replace(/<span class="chip c-cat">🎁 Big Gift Week<\/span>/,star):h.replace(/(<span class="chip c-eid">)/,star+'$1'); } return h; }; }
+const SECN=EN?{home:'Home',rules:'Price rules',updates:'Updates',offers:'Offers',prices:'Price table',products:'Services guide',prep:'Before laser',branches:'Branches',doctors:'Doctors',center:'The center',flows:'Call script',objections:'Objections',gulf:'Gulf dictionary',terms:'Terms',pron:'Pronunciation'}
+  :{home:'الرئيسية',rules:'قواعد الأسعار',updates:'التحديثات',offers:'العروض',prices:'جدول الأسعار',products:'دليل الخدمات',prep:'قبل جلسة الليزر',branches:'الفروع',doctors:'الدكاترة',center:'المركز',flows:'سكريبت المكالمة',objections:'الاعتراضات',gulf:'قاموس الخليجي',terms:'المصطلحات',pron:'نطق الأسماء'};
+const SECI={home:'🏠',rules:'📏',updates:'🆕',offers:'🏷',prices:'💲',products:'📖',prep:'⚡',branches:'📍',doctors:'🩺',center:'🏥',flows:'📞',objections:'🛡',gulf:'🗣',terms:'📚',pron:'🔊'};
+const secKey=()=>'kn-sec-'+VIEW;
+function secLabel(s){ if(SECN[s.id]) return SECN[s.id]; const h=s.querySelector('h2'); return h?h.textContent.trim().slice(0,28):s.id; }
+function applySecTabs(){ const m=document.querySelector('main'); if(!m) return; const old=m.querySelector('.kn-tabs'); if(old) old.remove();
+  const secs=[...m.querySelectorAll(':scope > section[id]')].filter(s=>s.id!=='focus'&&s.offsetParent!==null||s.classList.contains('kn-off'));
+  if(secs.length<2){ secs.forEach(s=>s.classList.remove('kn-off')); return; }
+  let cur=sget(secKey(),''); if(!secs.some(s=>s.id===cur)) cur=secs[0].id;
+  secs.forEach(s=>s.classList.toggle('kn-off',s.id!==cur));
+  const bar=document.createElement('div'); bar.className='kn-tabs'; bar.setAttribute('role','tablist');
+  bar.innerHTML=secs.map(s=>`<button role="tab" data-kn="sec" data-v="${s.id}" class="${s.id===cur?'on':''}" aria-selected="${s.id===cur}">${SECI[s.id]||'•'} ${e_(secLabel(s))}</button>`).join('');
+  secs[0].parentNode.insertBefore(bar,secs[0]); }
+function setSec(id){ sset(secKey(),id); applySecTabs(); try{ addFilters(); }catch(e){} }
+let PROD=sget('kn-prod','');
+function applyProd(){ const sec=document.getElementById('products'); if(!sec) return; const arts=[...sec.querySelectorAll('article.prod')]; if(!arts.length) return;
+  const q=(FLTQ.products||'').trim(); if(!arts.some(a=>a.id==='p-'+PROD)) PROD=(arts[0].id||'').replace(/^p-/,'');
+  arts.forEach(a=>a.classList.toggle('kn-off',!q&&a.id!=='p-'+PROD));
+  sec.querySelectorAll('.filters button[data-a="go"]').forEach(b=>b.classList.toggle('on',!q&&b.dataset.v==='p-'+PROD)); }
+const navAll=()=>{ try{ applySecTabs(); }catch(e){} try{ applyProd(); }catch(e){} };
+document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-kn="sec"]'); if(!b) return; ev.preventDefault(); setSec(b.dataset.v); window.scrollTo({top:0}); },true);
+// go(): open the right tab / service before scrolling to the target
+const wrapGo=()=>{ const _go=go; go=function(t){ try{ const vw=typeof viewOf==='function'?viewOf(t):null; if(vw&&vw!==VIEW){ VIEW=vw; renderMain(); }
+      if(/^p-/.test(t||'')){ PROD=t.slice(2); sset('kn-prod',PROD); FLTQ.products=''; const i=document.querySelector('[data-kff="products"]'); if(i) i.value=''; }
+      const el=document.getElementById(t); const s=el&&el.closest('main > section[id]'); if(s&&s.classList.contains('kn-off')) sset(secKey(),s.id); navAll(); try{ addFilters(); }catch(e){} }catch(e){}
+    return _go.apply(this,arguments); }; };
 
 /* ---------------- styles ---------------- */
 const css=`
@@ -432,6 +465,13 @@ const css=`
 .kf,.kf>*,#kf-main,#kf-main>*,.kf-res,.kf-head,.kf-head>*,.kf-card,.kf-pane{min-width:0;max-width:100%}
 .kf-hit .kf-ll{flex-wrap:wrap}.kf-hit .kf-ll>span:first-child{min-width:0;overflow-wrap:anywhere}
 .kf-svcs .t-gen small{font-family:inherit}
+
+.kn-tabs{position:sticky;top:calc(var(--hh,0px) + 4px);z-index:5;display:flex;gap:6px;overflow-x:auto;padding:6px;margin:0 0 12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--kp-sh);scrollbar-width:thin}
+.kn-tabs button{flex:none;border:0;background:none;border-radius:10px;padding:8px 14px;font:inherit;font-size:14.5px;color:var(--muted);cursor:pointer;white-space:nowrap;min-height:40px}
+.kn-tabs button.on{background:var(--ink);color:var(--paper);font-weight:700}
+.kn-off{display:none!important}
+.chip.c-focus{background:var(--amber-soft);color:var(--amber);font-weight:700}
+#products .filters button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 /* in-page filter for long sections */
 .kf-filter{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:2px 12px;margin:8px 0 0;max-width:520px}
 .kf-filter input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;padding:8px 0;outline:none}.kf-filter small{color:var(--muted);white-space:nowrap}
