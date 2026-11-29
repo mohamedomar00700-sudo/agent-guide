@@ -394,6 +394,8 @@ function applyProd(){ const sec=document.getElementById('products'); if(!sec) re
   const q=(FLTQ.products||'').trim(); if(!arts.some(a=>a.id==='p-'+PROD)) PROD=(arts[0].id||'').replace(/^p-/,'');
   arts.forEach(a=>a.classList.toggle('kn-off',!q&&a.id!=='p-'+PROD));
   sec.querySelectorAll('.filters button[data-a="go"]').forEach(b=>b.classList.toggle('on',!q&&b.dataset.v==='p-'+PROD)); }
+// read/restore the remembered place (used by kb-nav.js for Back)
+window.KN_NAV={get:()=>({prod:PROD,fsvc:FSVC,ftab:FTAB}),set:o=>{ if(!o) return; if(o.prod!=null){ PROD=o.prod; sset('kn-prod',PROD); } if(o.fsvc!=null){ FSVC=o.fsvc; sset('kf-svc',FSVC); } if(o.ftab!=null){ FTAB=o.ftab; sset('kf-tab',FTAB); } FQ=''; }};
 const navAll=()=>{ try{ applySecTabs(); }catch(e){} try{ applyProd(); }catch(e){} };
 document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-kn="sec"]'); if(!b) return; ev.preventDefault(); setSec(b.dataset.v); window.scrollTo({top:0}); },true);
 // go(): open the right tab / service before scrolling to the target
