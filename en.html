@@ -2955,9 +2955,9 @@ $('q').addEventListener('input',()=>{ clearTimeout(BUD.qT); BUD.qT=setTimeout(()
 /* ===== Booking email: when a customer books, the agent sends the booking details to the team leads ===== */
 (function(){
 const EN=LANG==='en';
-const BK_TO=[LEADS.mostafa,LEADS.eslam], BK_CC=[LEADS.hussein]; // bookings: to team leads, cc Hussein
+const BK_TO=[LEADS.mostafa,LEADS.eslam], BK_CC=[]; // bookings: to team leads only. Hussein asked to be removed from booking emails (29 Nov 2026)
 const B=EN?{tab:'📅 Booking email',eyebrow:'A booking, a new day or a cancellation',title:'Booking email',
-  intro:'Every booking gets an email the same day, so the team leads can follow up and the clinic is ready. Fill in the details and press "Send booking". A ready email opens to Mostafa and Eslam, with Hussein in CC.',
+  intro:'Every booking gets an email the same day, so the team leads can follow up and the clinic is ready. Fill in the details and press "Send booking". A ready email opens to Mostafa and Eslam.',
   me:'Your name',kind:'Booking for',src:'How it came',name:'Customer name',phone:'Customer number',branch:'Branch',svc:'Offer or service',doc:'Doctor (if chosen)',date:'Appointment day',time:'Time',
   gift:'Gift chosen',odoo:'Odoo number',notes:'Notes for the clinic (optional)',notesPh:'e.g. first visit, needs to shave at the center, asked for a female doctor',
   wa:'I sent the WhatsApp confirmation with the location',send:'Send booking',copy:'Copy the email (if email didn\'t open)',to:'To',cc:'CC',copied:'Email copied',
@@ -2974,7 +2974,7 @@ const B=EN?{tab:'📅 Booking email',eyebrow:'A booking, a new day or a cancella
   movedOk:'Day changed ✓ The follow-up calls moved to the new day',cancelOk:'Cancelled ✓ Its follow-up calls stopped',noneOk:'Email ready. This booking wasn\'t saved here before, so there are no calls to stop.',movedNew:'Saved ✓ We\'ll remind you of the calls for the new day',
   checkH:'Before you send',check:['Read the day, time, branch and service back to the customer.','Check the booking is saved on Odoo with the same details.','Send the WhatsApp confirmation the same day: day, time, service and location (📲 tab).']}
  :{tab:'📅 إيميل حجز',eyebrow:'حجز جديد أو تغيير ميعاد أو إلغاء',title:'إيميل حجز',
-  intro:'أي حجز بيتبعتله إيميل في نفس اليوم، علشان التيم ليدرز يتابعوا والعيادة تبقى جاهزة. املا البيانات ودوس "ابعت الحجز"، هيفتحلك إيميل جاهز رايح لمصطفى وإسلام، وفي الـ CC حسين.',
+  intro:'أي حجز بيتبعتله إيميل في نفس اليوم، علشان التيم ليدرز يتابعوا والعيادة تبقى جاهزة. املا البيانات ودوس "ابعت الحجز"، هيفتحلك إيميل جاهز رايح لمصطفى وإسلام.',
   me:'اسمك',kind:'الحجز لـ',src:'الحجز جه منين',name:'اسم العميل',phone:'رقم العميل',branch:'الفرع',svc:'العرض أو الخدمة',doc:'الدكتور (لو اتحدد)',date:'يوم الميعاد',time:'الساعة',
   gift:'الهدية اللي اختارها',odoo:'رقم أودوو',notes:'ملاحظات للعيادة (اختياري)',notesPh:'مثلاً: أول زيارة، هيحلق في المركز، طالبة دكتورة ست',
   wa:'بعت تأكيد الواتساب باللوكيشن',send:'ابعت الحجز',copy:'انسخ الإيميل (لو الإيميل مفتحش)',to:'رايح لـ',cc:'وفي الـ CC',copied:'الإيميل اتنسخ',
@@ -3037,7 +3037,7 @@ function bkHtml(){
    ${M!=='cancel'?`<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="bkWa" style="width:auto" ${BK.wa?'checked':''}>${B.wa}</label>`:''}
    <div class="wa-acts"><button class="wa-go2" data-a="bksend">✉ ${B.sendM[M]}</button></div>
    <button class="ib" data-a="bkcopy">${B.copy}</button>
-  </div><div class="wa-out">${bkFuBox()}<div class="wa-box"><b>${B.to}</b><span dir="ltr" class="small">${BK_TO.join(', ')}</span><b>${B.cc}</b><span dir="ltr" class="small">${BK_CC.join(', ')}</span></div>
+  </div><div class="wa-out">${bkFuBox()}<div class="wa-box"><b>${B.to}</b><span dir="ltr" class="small">${BK_TO.join(', ')}</span><b>${BK_CC.length?B.cc:''}</b><span dir="ltr" class="small">${BK_CC.join(', ')}</span></div>
    <div class="wa-box"><b>${B.checkH}</b><ul style="margin:6px 0 0;padding-inline-start:18px;line-height:1.8">${B.check.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div></section>`;
 }
 function bkMail(){ const me=teamBy(meGet()); const need=(m,id)=>{ toast(m); const s=$(id); if(s) s.focus(); return null; };
@@ -3080,7 +3080,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-a]'); if(
   if(a!=='bksend'&&a!=='bkcopy') return;
   const m=bkMail(); if(!m) return;
   bkSave();
-  if(a==='bkcopy'){ copyMailText('To: '+BK_TO.join('; ')+'\nCC: '+BK_CC.join('; ')+'\nSubject: '+m.s+'\n\n',m.b,B.copied); return; }
+  if(a==='bkcopy'){ copyMailText('To: '+BK_TO.join('; ')+(BK_CC.length?'\nCC: '+BK_CC.join('; '):'')+'\nSubject: '+m.s+'\n\n',m.b,B.copied); return; }
   openMail(BK_TO,BK_CC,m.s,m.b); });
 SEC.booking=bkHtml;
 { const i=VIEWS.findIndex(v=>v[0]==='complaint'); VIEWS.splice(i<0?VIEWS.length:i,0,['booking',B.tab,['booking']]); }
@@ -3853,7 +3853,7 @@ async function fuSave(k){ const x=CALLS.items.find(y=>fuKey(y)===k); if(!x) retu
     const old=w(x.date,x.time), s=res==='cancelled'?'Booking cancelled: '+x.cust+' | '+old+(x.branch?' | '+enOf(x.branch):''):'Booking moved: '+x.cust+' | new: '+w(nd,nt)+(x.branch?' | '+enOf(x.branch):'');
     const b='Hi Mostafa, Eslam,\n\n'+(res==='cancelled'?'The customer cancelled their booking.':'The customer changed the day of their booking.')+'\n'+L('Customer',x.cust)+L('Number',x.phone)+(res==='cancelled'?'\nAppointment was: '+old:'\nOld appointment: '+old+'\nNew appointment: '+w(nd,nt))+L('Branch',enOf(x.branch))+L('Offer / service',enOf(x.svc))+L('Doctor',enOf(x.doc))+L('Odoo',x.odoo)
       +(note?'\n\n'+quoteAr(res==='cancelled'?'Reason':'Notes',note):'')+'\n\n(From a follow-up: '+['','Day-before reminder','Visit-day reminder','After the visit'][x.call]+')\n\nThanks,\n'+SES.name;
-    openMail([LEADS.mostafa,LEADS.eslam],[LEADS.hussein],s,b); }
+    openMail(BK_TO,BK_CC,s,b); }
   await loadCalls(); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b||!b.dataset.a.startsWith('fu')) return; const a=b.dataset.a; if(b.tagName==='SELECT') return; e.preventDefault();
   if(a==='fugo'){ FU.bar=false; fuBar(); setView('follow'); }
