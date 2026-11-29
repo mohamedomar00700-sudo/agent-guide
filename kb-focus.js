@@ -225,38 +225,74 @@ function waText(c){ const os=c.ids.map(fo).filter(Boolean);
   return L('أهلاً بحضرتك من مركز H&P الطبي ✨','Hello from H&P Medical Center ✨')+'\n'+c.title+'\n'+lines.join('\n')+(c.k!=='laser'?'\n'+L('شامل: ','Includes: ')+os[0].pn:'')+'\n'+L('الاستشارة الأولى مع الدكتور مجانية. تحبي أحجزلك ميعاد؟','The first consultation with the doctor is free. Shall I book you an appointment?'); }
 function cp(t,lbl){ return `<button class="copy" data-a="copy" data-t="${e_(t)}">${lbl||L('نسخ','Copy')}</button>`; }
 function line(lbl,t,cls){ return `<div class="kf-line ${cls||''}"><div class="kf-ll"><span>${lbl}</span>${cp(t)}</div><p>${e_(t)}</p></div>`; }
-function cardHtml(c){
-  const os=c.ids.map(fo).filter(Boolean), open=!!OPEN[c.k];
-  const prices=c.k==='laser'
-    ? `<table class="kf-tbl"><thead><tr><th>${L('3 جلسات','3 sessions')}</th><th>${L('سيدات','Women')}</th><th>${L('رجال','Men')}</th></tr></thead><tbody>
-        <tr><td>${L('فل بادي من غير البطن والضهر','Full body without belly & back')}</td><td><b>555</b></td><td><b>700</b></td></tr>
-        <tr><td>${L('فل بادي بالبطن والضهر','Full body with belly & back')}</td><td><b>850</b></td><td><b>1,000</b></td></tr></tbody></table><div class="kf-mut">${L('بالدرهم، قبل الضريبة','AED, before VAT')}</div>`
-    : `<div class="kf-price"><b>${e_(os[0]?os[0].price:'')}</b> ${L('درهم','AED')} <span class="kf-mut">${L('قبل الضريبة','before VAT')}</span></div><ul class="kf-inc">${String(os[0]?os[0].pn:'').split(' + ').map(x=>`<li>${e_(x)}</li>`).join('')}</ul>`;
-  return `<article class="kf-card t-${c.tone}" id="kf-${c.k}">
-   <header><span class="kf-ic" aria-hidden="true">${c.icon}</span><div><h3>${e_(c.title)}</h3><p>${e_(c.sub)}</p></div></header>
-   <div class="kf-body"><div class="kf-left">${prices}</div>
-    <div class="kf-right">${line(L('1. الهوك (أول جملة بعد ما تعرّف نفسك)','1. Hook (first line after you introduce yourself)'),c.hook,'is-hook')}${line(L('2. سؤال الاحتياج','2. Need question'),c.ask)}${line(L('3. اعرض العرض واربطه بالاحتياج','3. Pitch, tied to the need'),c.pitch)}${c.pitchMen?line(L('لو العميل راجل','If the customer is a man'),c.pitchMen):''}${c.extra?line(L('جملة إضافية','Extra line'),c.extra):''}</div></div>
-   <div class="kf-dont">⛔ ${e_(c.dont)}</div>
-   <div class="kf-acts">${cp(waText(c),'📲 '+L('انسخ رسالة واتساب','Copy WhatsApp message'))}${os.map(o=>`<button class="ib" data-a="go" data-v="o-${e_(o.id)}">${L('كارت العرض','Offer card')}: ${e_(o.price)}</button>`).join('')}<button class="ib" data-kf="qa" data-v="${c.k}" aria-expanded="${open}">${open?'▲':'▼'} ${L('أسئلة العميل وردودها','Customer questions & answers')} (${c.qa.length})</button><button class="ib" data-kf="qa" data-v="${c.k}-learn" aria-expanded="${!!OPEN[c.k+'-learn']}">${OPEN[c.k+'-learn']?'▲':'▼'} 📘 ${L('اعرف الخدمة','Know the service')}</button><button class="ib" data-kf="qa" data-v="${c.k}-wa" aria-expanded="${!!OPEN[c.k+'-wa']}">${OPEN[c.k+'-wa']?'▲':'▼'} 💬 ${L('رسايل الواتساب','WhatsApp messages')}</button></div>
-   ${open?`<div class="kf-qa">${c.qa.map(([q,a])=>`<div class="kf-q"><b>${e_(q)}</b><div class="kf-a"><p>${e_(a)}</p>${cp(a)}</div></div>`).join('')}</div>`:''}
-   ${OPEN[c.k+'-learn']?learnHtml(c):''}${OPEN[c.k+'-wa']?waHtml(c):''}
-  </article>`;
-}
-function focusHtml(){
-  return `<section id="focus" class="kf"><div class="kf-hero"><div class="eyebrow">⭐ ${L('العروض الحالية','Current focus offers')}</div>
-    <h2>${L('بنكلم العملاء في الخدمات دي بس دلوقتي','These are the only services we pitch on calls now')}</h2>
-    <p>${L('الكلاينت طلب نركز على عدد محدود من الخدمات لحد ما نتقنهم: ليزر إزالة الشعر، وكورس سيلوتريكس، وكورس مونجارو. ابدأ المكالمة بالهوك، واسأل سؤال الاحتياج، واعرض العرض. لو العميل سأل عن خدمة تانية، دوّر عليها في بوصلة عادي (البحث أو "العروض والأسعار").','The client wants us to focus on a few services until we master them: laser hair removal, the Cellutrix course and the Mounjaro course. Open with the hook, ask the need question, then pitch. If the customer asks about another service, search Bousla as usual (search box or "Offers & prices").')}</p>
-    <div class="kf-steps"><span>1️⃣ ${L('عرّف نفسك والمركز في جملة','Introduce yourself and the center in one line')}</span><span>2️⃣ ${L('الهوك: العرض في جملة','Hook: the offer in one line')}</span><span>3️⃣ ${L('سؤال الاحتياج','Need question')}</span><span>4️⃣ ${L('العرض والاستشارة المجانية واختيارين','Pitch, free consultation, two time options')}</span><span>5️⃣ ${L('بعد الحجز: باقي خدماتنا في جملة','After booking: our other services in one line')}</span></div>
-    <div class="kf-jump">${CARDS.map(c=>`<button class="kp-chip" data-a="go" data-v="kf-${c.k}">${c.icon} ${e_(c.title.replace(/ — .*$/,'').replace(/ \(.*\)$/,''))}</button>`).join('')}<button class="kp-chip" data-a="go" data-v="flow-0">📞 ${L('سكريبت المكالمة','Call script')}</button><button class="kp-chip" data-a="go" data-v="offers">🗂 ${L('كل العروض والخدمات','All offers & services')}</button></div>
-    <div class="kf-mut">${L('اتحدّث','Updated')}: ${L('29 نوفمبر 2026','29 Nov 2026')}</div></div>
-   ${CARDS.map(cardHtml).join('')}
-   <div class="panel kf-rules"><b>🏅 ${L('قواعد ذهبية كل يوم (من دليل الكلاينت)','Daily golden rules (client guide)')}</b><ol>${RULES5.map(([t,x])=>`<li><b>${e_(t)}:</b> ${e_(x)}</li>`).join('')}</ol></div>
+/* ---- compact layout: one service at a time, sub-tabs, and instant search (29 Nov, Mohamed: too much scrolling) ---- */
+const sget=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } };
+const sset=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+let FSVC=sget('kf-svc','laser'), FTAB=sget('kf-tab','say'), FQ='';
+const nz=s=>(typeof norm==='function'?norm(s):String(s||'').toLowerCase());
+const stem=w=>w.length>3?w.replace(/^(بت|بي|ال|ي|ت|ب)/,''):w; // يوجع / بتوجع -> وجع
+const has_=(n,w)=>n.includes(w)||n.includes(stem(w));
+const SUBS=[['say','🗣',L('قول إيه','What to say')],['qa','❓',L('أسئلة العميل','Customer questions')],['learn','📘',L('اعرف الخدمة','Know the service')],['wa','💬',L('واتساب','WhatsApp')],['dont','⛔',L('ممنوعات','Don\'ts')]];
+const GEN={k:'gen',icon:'🏅',title:L('قواعد عامة','General rules')};
+function priceBrief(c){ return c.k==='laser'?L('555 · 700 · 850 · 1,000','555 · 700 · 850 · 1,000'):c.k==='cell'?'500':c.k==='moun'?'2,800':''; }
+function pricesHtml(c){ const os=c.ids.map(fo).filter(Boolean);
+  return c.k==='laser'
+    ? `<table class="kf-tbl kf-ptbl"><thead><tr><th>${L('3 جلسات','3 sessions')}</th><th>${L('سيدات','Women')}</th><th>${L('رجال','Men')}</th></tr></thead><tbody>
+        <tr><td>${L('من غير البطن والضهر','Without belly & back')}</td><td><b>555</b></td><td><b>700</b></td></tr>
+        <tr><td>${L('بالبطن والضهر','With belly & back')}</td><td><b>850</b></td><td><b>1,000</b></td></tr></tbody></table>`
+    : `<div class="kf-price"><b>${e_(os[0]?os[0].price:'')}</b> ${L('درهم','AED')}</div><div class="kf-incs">${String(os[0]?os[0].pn:'').split(' + ').map(x=>`<span>${e_(x)}</span>`).join('')}</div>`; }
+function sayHtml(c){ return `<div class="kf-right">${line(L('1. الهوك (أول جملة بعد ما تعرّف نفسك)','1. Hook (first line after you introduce yourself)'),c.hook,'is-hook')}${line(L('2. سؤال الاحتياج','2. Need question'),c.ask)}${line(L('3. اعرض العرض واربطه بالاحتياج','3. Pitch, tied to the need'),c.pitch)}${c.pitchMen?line(L('لو العميل راجل','If the customer is a man'),c.pitchMen):''}${c.extra?line(L('جملة إضافية','Extra line'),c.extra):''}</div>`; }
+function qaHtml(c){ return `<div class="kf-qa kf-acc">${c.qa.map(([q,a],i)=>`<details class="kf-q"${i===0?' open':''}><summary>${e_(q)}</summary><div class="kf-a"><p>${e_(a)}</p>${cp(a)}</div></details>`).join('')}</div>`; }
+function genHtml(){ return `<div class="kf-gen"><div class="panel kf-rules"><b>🏅 ${L('قواعد ذهبية كل يوم (من دليل الكلاينت)','Daily golden rules (client guide)')}</b><ol>${RULES5.map(([t,x])=>`<li><b>${e_(t)}:</b> ${e_(x)}</li>`).join('')}</ol></div>
    <div class="panel kf-other"><b>💬 ${L('بعد ما العميل يحجز أو يقتنع: عرّفه بباقي خدماتنا في جملة','After the customer books or is convinced: mention our other services in one line')}</b>
-    ${line(L('قول','Say'),L('وحبيت أعرّف حضرتك إن المركز عنده كمان خدمات للبشرة والبوتوكس والفيلر ونحت القوام، ولو حابة تعرفي عنها أكتر، الدكتور يوضحلك في الاستشارة، أو أبعتلك التفاصيل على الواتساب.','I\'d also like you to know the center offers skin care, Botox, fillers and body contouring. If you\'d like to know more, the doctor can explain at the consultation, or I can send you the details on WhatsApp.'))}
+    ${line(L('قول','Say'),OTHER_SAY)}
     <div class="kf-mut">${L('متشرحش الخدمات التانية ولا تقول أسعارها غير لو العميل سأل. ولو سأل، دوّر عليها في بوصلة زي ما بتعمل.','Don\'t explain the other services or quote their prices unless the customer asks. If they do, look them up in Bousla as usual.')}</div></div>
-  </section>`;
-}
+   <div class="panel"><b>📞 ${L('خطوات المكالمة','Call steps')}</b><div class="kf-steps kf-steps-l">${STEPS.map(s=>`<span>${s}</span>`).join('')}</div><button class="ib" data-a="go" data-v="flow-0">${L('افتح السكريبت كامل','Open the full script')}</button></div></div>`; }
+const OTHER_SAY=L('وحبيت أعرّف حضرتك إن المركز عنده كمان خدمات للبشرة والبوتوكس والفيلر ونحت القوام، ولو حابة تعرفي عنها أكتر، الدكتور يوضحلك في الاستشارة، أو أبعتلك التفاصيل على الواتساب.','I\'d also like you to know the center offers skin care, Botox, fillers and body contouring. If you\'d like to know more, the doctor can explain at the consultation, or I can send you the details on WhatsApp.');
+const STEPS=[L('1️⃣ عرّف نفسك والمركز في جملة','1️⃣ Introduce yourself and the center in one line'),L('2️⃣ الهوك: العرض في جملة','2️⃣ Hook: the offer in one line'),L('3️⃣ سؤال الاحتياج','3️⃣ Need question'),L('4️⃣ العرض + الاستشارة المجانية + اختيارين','4️⃣ Pitch + free consultation + two times'),L('5️⃣ بعد الحجز: باقي خدماتنا في جملة','5️⃣ After booking: other services in one line')];
+/* search index: every answer, line, fact and message, tagged with its service and tab */
+let IDX=null;
+function buildIdx(){ IDX=[]; const add=(c,tab,t,x)=>IDX.push({c,tab,t,x,n:nz(t+' '+x)});
+  CARDS.forEach(c=>{ add(c,'say',L('الهوك','Hook'),c.hook); add(c,'say',L('سؤال الاحتياج','Need question'),c.ask); add(c,'say',L('اعرض العرض','Pitch'),c.pitch);
+    if(c.pitchMen) add(c,'say',L('لو العميل راجل','If a man'),c.pitchMen); if(c.extra) add(c,'say',L('جملة إضافية','Extra line'),c.extra);
+    add(c,'say',L('السعر','Price'),c.sub); c.qa.forEach(([q,a])=>add(c,'qa',q,a));
+    (LEARN[c.k]?LEARN[c.k].rows:[]).forEach(([t,x])=>add(c,'learn',t,x)); add(c,'dont',L('ممنوعات','Don\'ts'),c.dont);
+    (WA_MSG[c.k]||[]).forEach((m,i)=>add(c,'wa',i?L('رسالة تأكيد الميعاد','Booking confirmation'):L('رسالة الترحيب','Welcome message'),m)); });
+  RULES5.forEach(([t,x])=>add(GEN,'gen',t,x)); add(GEN,'gen',L('باقي خدماتنا','Our other services'),OTHER_SAY); }
+const HINTS=[L('يوجع','pain'),L('تقسيط','instalments'),L('سيكا','Seca'),L('حامل','pregnant'),L('كام إبرة','how many'),L('أوزمبك','Ozempic'),L('رجال','men'),L('الغبغب','double chin')];
+function mark(t,q){ const s=e_(t); if(!q) return s; const words=q.split(/\s+/).filter(w=>w.length>1).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')); if(!words.length) return s; try{ return s.replace(new RegExp('('+words.join('|')+')','gi'),'<mark>$1</mark>'); }catch(e){ return s; } }
+function resultsHtml(q){ if(!IDX) buildIdx(); const words=nz(q).split(/\s+/).filter(Boolean); if(!words.length) return '';
+  const syn=typeof SYN!=='undefined'?SYN:{};
+  const hit=it=>words.every(w=>has_(it.n,w)||(syn[w]&&nz(syn[w]).split(/\s+/).some(s=>s&&it.n.includes(s))));
+  const r=IDX.filter(hit).slice(0,30);
+  if(!r.length) return `<div class="kf-none">${L('مفيش نتيجة في العروض الحالية. جرّب كلمة تانية، أو','Nothing in the focus offers. Try another word, or')} <button class="kp-chip" data-kf="askall" data-v="${e_(q)}">${L('دوّر في بوصلة كلها','search all of Bousla')}</button></div>`;
+  return `<div class="kf-res-n">${L(r.length+' نتيجة','Results: '+r.length)}</div>`+r.map(it=>`<div class="kf-hit"><div class="kf-ll"><span><span class="kf-tag t-${it.c.tone||'gen'}">${it.c.icon} ${e_(it.c.title.replace(/ — .*$/,'').replace(/ \(.*\)$/,''))}</span> ${e_(it.t)}</span><span class="kf-hacts">${cp(it.x)}<button class="ib" data-kf="open" data-s="${it.c.k}" data-t="${it.tab}">${L('افتح','Open')}</button></span></div><p>${mark(it.x,q)}</p></div>`).join(''); }
+function cardHtml(c){
+  const os=c.ids.map(fo).filter(Boolean); const tab=SUBS.some(s=>s[0]===FTAB)?FTAB:'say';
+  const body=tab==='say'?sayHtml(c):tab==='qa'?qaHtml(c):tab==='learn'?learnHtml(c):tab==='wa'?waHtml(c):`<div class="kf-dont">⛔ ${e_(c.dont)}</div>`;
+  return `<article class="kf-card t-${c.tone}" id="kf-${c.k}">
+   <div class="kf-top"><div class="kf-pr">${pricesHtml(c)}<div class="kf-mut">${L('بالدرهم، قبل الضريبة','AED, before VAT')}</div></div>
+    <div class="kf-sum"><p>${e_(c.sub)}</p><div class="kf-acts">${cp(waText(c),'📲 '+L('انسخ رسالة واتساب قصيرة','Copy short WhatsApp'))}${os.map(o=>`<button class="ib" data-a="go" data-v="o-${e_(o.id)}">${L('كارت العرض','Offer card')} ${e_(o.price)}</button>`).join('')}</div></div></div>
+   <div class="kf-sub" role="tablist">${SUBS.map(([k,i,t])=>`<button role="tab" data-kf="tab" data-v="${k}" class="${k===tab?'on':''}" aria-selected="${k===tab}">${i} ${t}${k==='qa'?` <em>${c.qa.length}</em>`:''}</button>`).join('')}</div>
+   <div class="kf-pane">${body}</div></article>`; }
+function focusHtml(){
+  const svc=CARDS.some(c=>c.k===FSVC)||FSVC==='gen'?FSVC:'laser';
+  return `<section id="focus" class="kf">
+   <div class="kf-head"><div><div class="eyebrow">⭐ ${L('العروض الحالية','Current focus offers')} <span class="kf-mut">· ${L('اتحدّث 29 نوفمبر 2026','Updated 29 Nov 2026')}</span></div>
+     <h2>${L('بنكلم العملاء في الخدمات دي بس دلوقتي','Only these services on calls now')}</h2>
+     <p class="kf-mut">${L('أي خدمة تانية العميل يسأل عنها، دوّر عليها في بوصلة عادي.','Anything else the customer asks about: search Bousla as usual.')}</p></div>
+    <label class="kf-search">🔎<input id="kf-q" type="search" autocomplete="off" value="${e_(FQ)}" placeholder="${L('اسأل أو دوّر: يوجع؟ تقسيط؟ كام إبرة؟ حامل؟','Ask or search: pain? instalments? how many? pregnant?')}" aria-label="${L('دوّر في العروض الحالية','Search the focus offers')}"></label>
+    <div class="kf-hints">${HINTS.map(h=>`<button class="kp-chip" data-kf="hint" data-v="${e_(h)}">${e_(h)}</button>`).join('')}</div></div>
+   <div id="kf-res" class="kf-res"${FQ?'':' hidden'}>${FQ?resultsHtml(FQ):''}</div>
+   <div id="kf-main"${FQ?' hidden':''}>
+    <div class="kf-svcs" role="tablist">${CARDS.map(c=>`<button role="tab" data-kf="svc" data-v="${c.k}" class="t-${c.tone} ${c.k===svc?'on':''}" aria-selected="${c.k===svc}"><span>${c.icon}</span><b>${e_(c.title.replace(/ — .*$/,'').replace(/ \(.*\)$/,'').replace(/^كورس /,'').replace(/^Complete medical /,''))}</b><small>${priceBrief(c)} ${L('درهم','AED')}</small></button>`).join('')}<button role="tab" data-kf="svc" data-v="gen" class="t-gen ${svc==='gen'?'on':''}" aria-selected="${svc==='gen'}"><span>🏅</span><b>${L('قواعد وخطوات','Rules & steps')}</b><small>${L('لكل المكالمات','For every call')}</small></button></div>
+    ${svc==='gen'?genHtml():cardHtml(CARDS.find(c=>c.k===svc))}
+   </div></section>`; }
 SEC.focus=focusHtml;
+function showRes(){ const r=document.getElementById('kf-res'), m=document.getElementById('kf-main'); if(!r||!m) return; r.hidden=!FQ; m.hidden=!!FQ; r.innerHTML=FQ?resultsHtml(FQ):''; }
+document.addEventListener('input',ev=>{ if(ev.target&&ev.target.id==='kf-q'){ FQ=ev.target.value.trim(); showRes(); } });
+document.addEventListener('keydown',ev=>{ if(ev.target&&ev.target.id==='kf-q'&&ev.key==='Escape'){ ev.target.value=''; FQ=''; showRes(); } });
+
 if(!VIEWS.some(v=>v[0]==='focus')) VIEWS.unshift(['focus',L('⭐ العروض الحالية','⭐ Current focus offers'),['focus']]);
 // landing page: open "focus" when the link has no #section
 if(!(location.hash||'').slice(1)) VIEW='focus';
@@ -265,7 +301,11 @@ const banner=()=>`<a class="kf-banner" href="#focus" data-kf="view" data-v="focu
 ['home','offers'].forEach(k=>{ if(SEC[k]){ const f=SEC[k]; SEC[k]=function(){ return banner()+f.apply(this,arguments); }; } });
 
 document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-kf]'); if(!b) return; const k=b.dataset.kf;
-  if(k==='qa'){ ev.preventDefault(); OPEN[b.dataset.v]=!OPEN[b.dataset.v]; try{ localStorage.setItem('kf-open',JSON.stringify(OPEN)); }catch(e){} renderMain(); setTimeout(()=>{ const c=document.getElementById('kf-'+b.dataset.v.split('-')[0]); if(c) c.scrollIntoView({block:'nearest'}); },0); }
+  if(k==='svc'){ ev.preventDefault(); FSVC=b.dataset.v; sset('kf-svc',FSVC); renderMain(); }
+  else if(k==='tab'){ ev.preventDefault(); FTAB=b.dataset.v; sset('kf-tab',FTAB); renderMain(); }
+  else if(k==='open'){ ev.preventDefault(); FSVC=b.dataset.s; if(b.dataset.t!=='gen'){ FTAB=b.dataset.t; sset('kf-tab',FTAB); } sset('kf-svc',FSVC); FQ=''; renderMain(); const el=document.getElementById('kf-main'); if(el) el.scrollIntoView({block:'start'}); }
+  else if(k==='hint'){ ev.preventDefault(); FQ=b.dataset.v; const i=document.getElementById('kf-q'); if(i){ i.value=FQ; i.focus(); } showRes(); }
+  else if(k==='askall'){ ev.preventDefault(); const i=document.getElementById('q')||document.querySelector('.sbox input'); if(i){ i.value=b.dataset.v; i.focus(); i.dispatchEvent(new Event('input',{bubbles:true})); } }
   else if(k==='view'){ ev.preventDefault(); ev.stopPropagation(); setView(b.dataset.v); }
 },true);
 
@@ -312,6 +352,23 @@ if(typeof FLOWS!=='undefined'&&FLOWS.length>=2){
   if(typeof CALLCK!=='undefined'){ if(CALLCK.NEW) CALLCK.NEW.t=L('ليد جديدة من حملة (العروض الحالية)','New campaign lead (focus offers)'); if(CALLCK.OLDDATA) CALLCK.OLDDATA.t=L('داتا قديمة (العروض الحالية)','Old data (focus offers)'); }
 }
 
+
+/* ---------------- in-page filter on long sections (29 Nov) ----------------
+   Type a word and only the matching items stay: objections, services guide, offers,
+   call-script steps, Gulf dictionary, terms, pronunciation. */
+const FLT={objections:'.obj',products:'article.prod',offers:'article.offer',flows:'li.ks-st',gulf:'tbody tr',terms:'tbody tr, .term, dl > div',pron:'tbody tr'};
+const FLTQ={};
+function applyFilter(sec){ const id=sec.id, sel=FLT[id]; const q=nz(FLTQ[id]||''); const items=[...sec.querySelectorAll(sel)]; let n=0;
+  items.forEach(it=>{ const ok=!q||q.split(/\s+/).every(w=>has_(nz(it.textContent),w)); it.classList.toggle('kf-hide',!ok); if(ok) n++; });
+  const c=sec.querySelector('.kf-filter small'); if(c) c.textContent=q?L(n+' من '+items.length,n+' of '+items.length):L(items.length+' عنصر',items.length+' items'); }
+function addFilters(){ Object.keys(FLT).forEach(id=>{ const sec=document.getElementById(id); if(!sec||sec.tagName!=='SECTION'||sec.querySelector('.kf-filter')) return;
+    const items=sec.querySelectorAll(FLT[id]); if(items.length<6) return; const sh=sec.querySelector('.sh')||sec.firstElementChild; if(!sh) return;
+    const lab=document.createElement('label'); lab.className='kf-filter'; lab.innerHTML=`🔎<input type="search" data-kff="${id}" autocomplete="off" placeholder="${L('فلتر في الصفحة دي… اكتب كلمة','Filter this page… type a word')}" aria-label="${L('فلتر','Filter')}" value="${e_(FLTQ[id]||'')}"><small></small>`;
+    sh.appendChild(lab); applyFilter(sec); }); }
+const wrapRM=()=>{ const _rm=renderMain; renderMain=function(){ _rm.apply(this,arguments); try{ addFilters(); }catch(e){} }; try{ addFilters(); }catch(e){} };
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wrapRM); else setTimeout(wrapRM,0);
+document.addEventListener('input',ev=>{ const id=ev.target&&ev.target.dataset&&ev.target.dataset.kff; if(!id) return; FLTQ[id]=ev.target.value.trim(); const sec=document.getElementById(id); if(sec) applyFilter(sec); });
+
 /* ---------------- styles ---------------- */
 const css=`
 .kf-banner{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:12px 16px;border-radius:14px;text-decoration:none;color:var(--ink);background:linear-gradient(90deg,var(--amber-soft),var(--rose-soft));border:1px solid var(--line);font-size:15px}
@@ -346,6 +403,39 @@ const css=`
 .kf-qa{display:grid;gap:8px}.kf-q{border:1px solid var(--line);border-radius:12px;padding:8px 12px}.kf-q b{display:block;margin-bottom:2px}
 .kf-a{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.kf-a p{margin:0;font-size:14.5px}
 .kf-other .kf-line{margin-top:6px}
+
+.kf-head{background:linear-gradient(135deg,var(--head),var(--head2));color:var(--head-ink);border-radius:16px;padding:14px 18px;display:grid;gap:8px}
+.kf-head h2{margin:0;font-family:var(--d);font-size:clamp(18px,2vw,22px);color:var(--head-ink)}.kf-head p{margin:0}.kf-head .kf-mut{color:var(--head-ink);opacity:.75}.kf-head .eyebrow{color:#F3C969;font-weight:700}
+.kf-search{display:flex;align-items:center;gap:8px;background:var(--paper);color:var(--ink);border-radius:12px;padding:4px 12px;font-size:16px}
+.kf-search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:9px 0;outline:none}
+.kf-hints{display:flex;flex-wrap:wrap;gap:6px}.kf-hints .kp-chip{background:rgba(255,255,255,.14);color:var(--head-ink);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer;min-height:32px}
+.kf-svcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:760px){.kf-svcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kf-svcs button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:start;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer;min-height:56px;border-bottom:3px solid transparent}
+.kf-svcs button span{grid-row:span 2;font-size:22px}.kf-svcs button b{font-size:14.5px;line-height:1.3}.kf-svcs button small{color:var(--muted);font-family:var(--m);font-size:12.5px}
+.kf-svcs button.on{border-color:var(--kf-c,var(--ink));border-bottom-color:var(--kf-c,var(--ink));background:var(--kf-s,var(--soft));box-shadow:var(--kp-sh)}
+.kf-svcs .t-laser{--kf-c:var(--blue);--kf-s:var(--blue-soft)}.kf-svcs .t-body{--kf-c:var(--rose);--kf-s:var(--rose-soft)}.kf-svcs .t-weight{--kf-c:var(--sage);--kf-s:var(--sage-soft)}.kf-svcs .t-gen{--kf-c:var(--amber);--kf-s:var(--amber-soft)}
+#kf-main{display:grid;gap:12px}
+.kf-top{display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:760px){.kf-top{grid-template-columns:1fr}}
+.kf-sum p{margin:0 0 8px;color:var(--muted);font-size:14px}
+.kf-incs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.kf-incs span{background:var(--kf-s,var(--soft));border-radius:8px;padding:2px 8px;font-size:12.5px}
+.kf-sub{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.kf-sub button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;font:inherit;font-size:14.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.kf-sub button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--kf-c)}.kf-sub em{font-style:normal;font-family:var(--m);font-size:11.5px;background:var(--soft);border-radius:999px;padding:0 6px}
+.kf-acc details{border:1px solid var(--line);border-radius:12px;padding:0}.kf-acc summary{cursor:pointer;padding:10px 12px;font-weight:700;list-style-position:inside}.kf-acc .kf-a{padding:0 12px 10px}
+.kf-res{display:grid;gap:8px}.kf-res-n{color:var(--muted);font-size:13px}
+.kf-hit{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 12px}.kf-hit p{margin:4px 0 0;font-size:14.5px;white-space:pre-wrap}.kf-hit mark{background:var(--amber-soft);color:inherit;border-radius:3px}
+.kf-hacts{display:flex;gap:6px}.kf-tag{border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--ink);font-weight:700;margin-inline-end:4px}
+.kf-none{background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kf-gen{display:grid;gap:12px}.kf-steps-l{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.kf-steps-l span{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:13px}
+.kf,.kf>*,#kf-main,#kf-main>*,.kf-res,.kf-head,.kf-head>*,.kf-card,.kf-pane{min-width:0;max-width:100%}
+.kf-hit .kf-ll{flex-wrap:wrap}.kf-hit .kf-ll>span:first-child{min-width:0;overflow-wrap:anywhere}
+.kf-svcs .t-gen small{font-family:inherit}
+/* in-page filter for long sections */
+.kf-filter{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:2px 12px;margin:8px 0 0;max-width:520px}
+.kf-filter input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;padding:8px 0;outline:none}.kf-filter small{color:var(--muted);white-space:nowrap}
+.kf-hide{display:none!important}
 .kf-learn dl{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:6px 12px;margin:0}.kf-learn dt{font-weight:700;color:var(--kf-c)}.kf-learn dd{margin:0;font-size:14.5px}
 @media (max-width:640px){.kf-learn dl{grid-template-columns:1fr}.kf-learn dd{margin-bottom:6px}}
 .kf-scroll{overflow-x:auto;margin-top:10px}.kf-cmp{min-width:520px}.kf-cmp td,.kf-cmp th{font-size:13.5px}
