@@ -365,7 +365,7 @@ function addFilters(){ Object.keys(FLT).forEach(id=>{ const sec=document.getElem
     const items=sec.querySelectorAll(FLT[id]); if(items.length<6) return; const sh=sec.querySelector('.sh')||sec.firstElementChild; if(!sh) return;
     const lab=document.createElement('label'); lab.className='kf-filter'; lab.innerHTML=`🔎<input type="search" data-kff="${id}" autocomplete="off" placeholder="${L('فلتر في الصفحة دي… اكتب كلمة','Filter this page… type a word')}" aria-label="${L('فلتر','Filter')}" value="${e_(FLTQ[id]||'')}"><small></small>`;
     sh.appendChild(lab); applyFilter(sec); }); }
-const wrapRM=()=>{ const _rm=renderMain; renderMain=function(){ _rm.apply(this,arguments); navAll(); try{ addFilters(); }catch(e){} }; navAll(); try{ addFilters(); }catch(e){} wrapGo(); };
+const wrapRM=()=>{ const _rm=renderMain; renderMain=function(){ try{ normWA(); }catch(e){} _rm.apply(this,arguments); try{ fixWA(); }catch(e){} navAll(); try{ addFilters(); }catch(e){} }; navAll(); try{ addFilters(); }catch(e){} wrapGo(); };
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wrapRM); else setTimeout(wrapRM,0);
 document.addEventListener('input',ev=>{ const id=ev.target&&ev.target.dataset&&ev.target.dataset.kff; if(!id) return; FLTQ[id]=ev.target.value.trim(); const sec=document.getElementById(id); if(id==='products') applyProd(); if(sec) applyFilter(sec); });
 
@@ -403,6 +403,47 @@ const wrapGo=()=>{ const _go=go; go=function(t){ try{ const vw=typeof viewOf==='
       if(/^p-/.test(t||'')){ PROD=t.slice(2); sset('kn-prod',PROD); FLTQ.products=''; const i=document.querySelector('[data-kff="products"]'); if(i) i.value=''; }
       const el=document.getElementById(t); const s=el&&el.closest('main > section[id]'); if(s&&s.classList.contains('kn-off')) sset(secKey(),s.id); navAll(); try{ addFilters(); }catch(e){} }catch(e){}
     return _go.apply(this,arguments); }; };
+
+
+/* ---------------- one current offer per service (30 Nov) ----------------
+   Agents were confused by several offers at different prices for the same service.
+   SUPER maps every older offer to the one that replaces it (focus first, then Eid Al Etihad).
+   - Send to customer: older offers are hidden; picking one anywhere sends the current one.
+   - Offer lists: older cards go to the end with a clear "not the current offer" line. */
+const SUPER={mounjaro:'focus_mounjaro',eid_mounjaro:'focus_mounjaro',
+  silutrix:'focus_cellutrix',silutrixabd:'focus_cellutrix',eid_cellutrix_chin:'focus_cellutrix',eid_abd_inj:'focus_cellutrix',
+  laser1:'eid_laser_3',laser2:'eid_laser_w_full',
+  nabota:'eid_nabota_w',dysport:'eid_dysport_w',sculptra:'eid_sculptra',rrsbox:'eid_rrs_box',restylane:'eid_restylane_lip',restyface:'eid_restylane_face',
+  hydra:'eid_hydrafacial',oxy:'eid_oxygeneo',ultrasculpt:'eid_ultrasculpt',fatcourse:'eid_lasersculpt',cellulite:'eid_cellulite',gcell:'eid_gcell',lymph:'eid_madero',
+  ud_beauty:'eid_beauty_pkg',ud_euro:'eid_euro_lift',ud_neck:'eid_neck_proto',ud_hands:'eid_hand_proto',ud_polynova:'eid_polynova_eye',ud_massage:'eid_massage_pkg'};
+const curId=id=>{ let i=id, n=0; while(SUPER[i]&&n<5){ const nx=SUPER[i]; if(!OFFERS.some(o=>o.id===nx)) break; i=nx; n++; } return i; };
+const isOld=id=>curId(id)!==id;
+const isBgw=o=>o&&o.camp==='bgw'&&!o.focus&&!/^ud_/.test(o.id);
+function normWA(){ if(typeof WA==='undefined'||!Array.isArray(WA.offers)) return; const n=[...new Set(WA.offers.map(curId))]; if(n.join()!==WA.offers.join()) WA.offers=n; }
+const pname=o=>(EN?(o.en||o.ar):o.ar).replace(/ — .*$/,'');
+function fixWA(){ const box=[...document.querySelectorAll('main .wa-cat')]; if(!box.length) return; const first=box[0], par=first.parentNode;
+  if(par.querySelector('.kc-wa-focus')) return;
+  const btn=id=>par.querySelector(`button[data-a="wao"][data-v="${id}"]`);
+  // hide older offers
+  par.querySelectorAll('button[data-a="wao"]').forEach(b=>{ if(isOld(b.dataset.v)) b.remove(); });
+  // focus group on top
+  const fids=OFFERS.filter(o=>o.focus&&!isOld(o.id)).map(o=>o.id);
+  const g=document.createElement('div'); g.className='wa-cat kc-wa-focus'; g.innerHTML=`<span>⭐ ${L('العروض الحالية (ابدأ منها)','Current focus offers (start here)')}</span><div class="wa-chips"></div>`;
+  fids.forEach(id=>{ const b=btn(id); if(b) g.querySelector('.wa-chips').appendChild(b); });
+  par.insertBefore(g,first);
+  // Big Gift Week offers with no newer replacement: folded away and marked
+  const old=document.createElement('details'); old.className='wa-cat kc-wa-old'; old.innerHTML=`<summary>🗂 ${L('عروض قديمة (Big Gift Week): اتأكد من التيم ليدر قبل ما تبعتها','Older offers (Big Gift Week): check with your team leader before sending')}</summary><div class="wa-chips"></div>`;
+  par.querySelectorAll('.wa-cat:not(.kc-wa-focus):not(.kc-wa-old) button[data-a="wao"]').forEach(b=>{ const o=OFFERS.find(x=>x.id===b.dataset.v); if(isBgw(o)){ b.classList.add('kc-old'); old.querySelector('.wa-chips').appendChild(b); } });
+  if(old.querySelector('button.on')) old.open=true;
+  // drop empty category rows
+  par.querySelectorAll('.wa-cat:not(.kc-wa-focus):not(.kc-wa-old)').forEach(c=>{ if(!c.querySelector('button')) c.remove(); });
+  if(old.querySelector('button')) { const last=[...par.querySelectorAll('.wa-cat')].pop(); last.after(old); }
+  par.querySelectorAll('button[data-a="wao"]').forEach(b=>{ const o=OFFERS.find(x=>x.id===b.dataset.v); if(o&&o.st==='ok'&&/\d/.test(o.price||'')&&!b.querySelector('.kc-p')) b.insertAdjacentHTML('beforeend',` <em class="kc-p">${e_(o.price)}</em>`); }); }
+// offer cards: mark older ones and send them to the end of the list
+if(typeof offerHtml==='function'){ const _oh2=offerHtml; window.offerHtml=offerHtml=function(o){ let h=_oh2.apply(this,arguments); if(o&&isOld(o.id)){ const c=OFFERS.find(x=>x.id===curId(o.id)); if(c){ const note=`<div class="kc-oldnote">⚠️ ${L('ده مش العرض الحالي. العرض الحالي:','Not the current offer. Current offer:')} <button class="kc-link" data-a="go" data-v="o-${e_(c.id)}">${e_(pname(c))}: ${e_(c.price)} ${L('درهم','AED')}</button></div>`; h=h.replace(/(<article[^>]*>)/,'$1'+note).replace(/<article class="offer/,'<article class="offer kc-is-old'); } } else if(o&&isBgw(o)){ h=h.replace(/(<article[^>]*>)/,`$1<div class="kc-oldnote kc-soft">🗂 ${L('عرض قديم (Big Gift Week). اتأكد من التيم ليدر إنه لسه شغال قبل ما تعرضه.','Older offer (Big Gift Week). Check with your team leader that it still runs before offering it.')}</div>`); } return h; }; }
+if(SEC.offers){ const _so=SEC.offers; SEC.offers=function(){ const keep=OFFERS.slice(); const rank=o=>o.focus?0:isOld(o.id)?3:isBgw(o)?2:1; const sorted=keep.map((o,i)=>[o,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]); OFFERS.length=0; OFFERS.push(...sorted); try{ return _so.apply(this,arguments); } finally{ OFFERS.length=0; OFFERS.push(...keep); } }; }
+// WhatsApp line from Service 360 / compare (kb-plus waFor) also uses the current offer
+window.kcCurrent=curId;
 
 /* ---------------- styles ---------------- */
 const css=`
@@ -474,6 +515,14 @@ const css=`
 .kn-off{display:none!important}
 .chip.c-focus{background:var(--amber-soft);color:var(--amber);font-weight:700}
 #products .filters button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.kc-wa-focus{background:var(--amber-soft);border-radius:12px;padding:8px 10px}.kc-wa-focus>span{font-weight:700;color:var(--ink)}
+.kc-wa-old{border:1px dashed var(--line);border-radius:12px;padding:6px 10px}.kc-wa-old summary{cursor:pointer;color:var(--muted);font-size:13.5px}
+button.kc-old{opacity:.75}
+.kc-p{font-style:normal;font-family:var(--m);font-size:12px;background:var(--soft);border-radius:999px;padding:0 6px;margin-inline-start:4px}
+.kc-oldnote{background:var(--red-soft);border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}.kc-oldnote.kc-soft{background:var(--soft);color:var(--muted)}
+article.offer.kc-is-old{opacity:.8}
+.kc-link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--blue);text-decoration:underline;cursor:pointer}
 /* in-page filter for long sections */
 .kf-filter{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:2px 12px;margin:8px 0 0;max-width:520px}
 .kf-filter input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;padding:8px 0;outline:none}.kf-filter small{color:var(--muted);white-space:nowrap}
