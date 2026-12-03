@@ -17,6 +17,19 @@ const EN=(typeof LANG!=='undefined'&&LANG==='en');
 const L=(a,e)=>EN?e:a;
 const e_=s=>(typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
 const SINCE='2026-11-29';
+/* ---------------- dated notices (3 Dec 2026) ----------------
+   Shown at the top of every page from `from` to `until` (UAE date), then they hide by themselves.
+   To end one early, delete its line. */
+const NOTICES=[
+ {id:'waleed-leave',from:'2026-12-03',until:'2026-12-17',
+  ar:'تنبيه من الكواليتي (3 ديسمبر): د. وليد شمحوط (تغذية) في إجازة، والدكتور المتواجد في المركز دلوقتي د. محمود بس. متحجزش أي ميعاد مع د. وليد. لو العميل طالب د. وليد بالاسم، قوله إنه في إجازة واعرض عليه الحجز مع د. محمود. ولو مش متأكد من مواعيد د. محمود، اسأل التيم ليدر قبل ما تأكد الميعاد.',
+  en:'Notice from Quality (3 Dec): Dr. Waleed Shamhot (nutrition) is on leave, and the only doctor at the center now is Dr. Mahmoud. Don\'t book anything with Dr. Waleed. If a customer asks for Dr. Waleed by name, say he is on leave and offer a booking with Dr. Mahmoud. If you are not sure of Dr. Mahmoud\'s hours, check with your team leader before confirming.'}
+];
+const uaeToday=()=>{ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } };
+const liveNotices=()=>{ const t=uaeToday(); return NOTICES.filter(n=>t>=n.from&&(!n.until||t<=n.until)); };
+const noticeOn=id=>liveNotices().some(n=>n.id===id);
+function addNotices(){ const m=document.getElementById('main'); if(!m||m.querySelector('.kf-notice')) return; const on=liveNotices(); if(!on.length) return;
+  m.insertAdjacentHTML('afterbegin',on.map(n=>`<div class="kf-notice" role="alert"><span>⚠️</span><p>${e_(L(n.ar,n.en))}</p></div>`).join('')); }
 
 /* ---------------- offers data ---------------- */
 // Laser prices from the client's message (29 Nov 2026). 3 sessions, Candela GentleMax Pro Plus, Eid Al Etihad offers.
@@ -406,7 +419,8 @@ document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-kf]'); 
 
 /* ---------------- call scripts: short hook on the focus services ---------------- */
 if(typeof FLOWS!=='undefined'&&FLOWS.length>=2){
-  const DOCS=L('اعرض الاستشارة المجانية واقفل باختيارين. قول اسم الدكتور حسب الخدمة: الليزر والسيلوتريكس مع د. ياسمين درويش، أخصائية الجلدية والتجميل وخبرتها أكتر من 10 سنين. المونجارو والتغذية مع د. وليد شمحوط، أخصائي التغذية العلاجية.','Offer the free consultation and close with two choices. Name the doctor by service: laser and Cellutrix with Dr. Yasmine Darwish, dermatology and aesthetics specialist with 10+ years; Mounjaro and nutrition with Dr. Waleed Shamhot, clinical nutrition specialist.');
+  let DOCS=L('اعرض الاستشارة المجانية واقفل باختيارين. قول اسم الدكتور حسب الخدمة: الليزر والسيلوتريكس مع د. ياسمين درويش، أخصائية الجلدية والتجميل وخبرتها أكتر من 10 سنين. المونجارو والتغذية مع د. وليد شمحوط، أخصائي التغذية العلاجية.','Offer the free consultation and close with two choices. Name the doctor by service: laser and Cellutrix with Dr. Yasmine Darwish, dermatology and aesthetics specialist with 10+ years; Mounjaro and nutrition with Dr. Waleed Shamhot, clinical nutrition specialist.');
+  if(noticeOn('waleed-leave')) DOCS=DOCS.replace('د. وليد شمحوط، أخصائي التغذية العلاجية','د. محمود (د. وليد شمحوط في إجازة دلوقتي)').replace('Dr. Waleed Shamhot, clinical nutrition specialist','Dr. Mahmoud (Dr. Waleed Shamhot is on leave now)');
   const DOCSAY=L('أول خطوة إن حضرتك تشرفينا في المركز، والاستشارة الأولى مع الدكتور مجانية، وهو اللي بيحدد الأنسب لحضرتك. يناسبك بكرة الساعة 5 العصر، ولا 8 بالليل؟ (في الفجيرة: "الاستشارة بـ 200 درهم، وبتتخصم من سعر الباكدج أو الخدمة لو حجزتي بعدها.")','The first step is to visit us; the first consultation with the doctor is free, and the doctor decides what suits you best. Would tomorrow at 5 pm or 8 pm suit you? (Fujairah: "The consultation is 200 AED, deducted from the package or service if you book after it.")');
   const C=CARDS.reduce((m,c)=>(m[c.k]=c,m),{});
   const pitchSteps=[
@@ -463,7 +477,7 @@ function addFilters(){ Object.keys(FLT).forEach(id=>{ const sec=document.getElem
     const items=sec.querySelectorAll(FLT[id]); if(items.length<6) return; const sh=sec.querySelector('.sh')||sec.firstElementChild; if(!sh) return;
     const lab=document.createElement('label'); lab.className='kf-filter'; lab.innerHTML=`🔎<input type="search" data-kff="${id}" autocomplete="off" placeholder="${L('فلتر في الصفحة دي… اكتب كلمة','Filter this page… type a word')}" aria-label="${L('فلتر','Filter')}" value="${e_(FLTQ[id]||'')}"><small></small>`;
     sh.appendChild(lab); applyFilter(sec); }); }
-const wrapRM=()=>{ const _rm=renderMain; renderMain=function(){ try{ normWA(); }catch(e){} _rm.apply(this,arguments); try{ fixWA(); }catch(e){} navAll(); try{ addFilters(); }catch(e){} }; navAll(); try{ addFilters(); }catch(e){} wrapGo(); };
+const wrapRM=()=>{ const _rm=renderMain; renderMain=function(){ try{ normWA(); }catch(e){} _rm.apply(this,arguments); try{ fixWA(); }catch(e){} try{ addNotices(); }catch(e){} navAll(); try{ addFilters(); }catch(e){} }; try{ addNotices(); }catch(e){} navAll(); try{ addFilters(); }catch(e){} wrapGo(); };
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wrapRM); else setTimeout(wrapRM,0);
 document.addEventListener('input',ev=>{ const id=ev.target&&ev.target.dataset&&ev.target.dataset.kff; if(!id) return; FLTQ[id]=ev.target.value.trim(); const sec=document.getElementById(id); if(id==='products') applyProd(); if(sec) applyFilter(sec); });
 
@@ -545,6 +559,7 @@ window.kcCurrent=curId;
 
 /* ---------------- styles ---------------- */
 const css=`
+.kf-notice{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:var(--rose-soft);border:2px solid #d9534f;color:var(--ink);font-weight:600;line-height:1.7}.kf-notice span{font-size:20px}.kf-notice p{margin:0}
 .kf-banner{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:12px 16px;border-radius:14px;text-decoration:none;color:var(--ink);background:linear-gradient(90deg,var(--amber-soft),var(--rose-soft));border:1px solid var(--line);font-size:15px}
 .kf-banner b{flex:1;min-width:0}.kf-banner em{font-style:normal;color:var(--rose);font-weight:700;white-space:nowrap}
 .kf{display:grid;gap:16px}
