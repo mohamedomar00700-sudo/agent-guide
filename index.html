@@ -3619,7 +3619,7 @@ const G=EN?{t:'The monthly quiz comes first',late:m=>'You missed the '+m+' month
 const CALL_KEY='tj-quiz-callpass', CALL_MIN=10;
 function mDoneP(per){ return !!(ls.get(doneKey('monthly',per),null)||(ME()&&(ME().mDone||[]).includes(per))); }
 function isAgent(){ const m=ME(); return !!(SES&&m&&(m.mustM!=null?m.mustM:(!m.staff&&!m.dash))); } // agents, team leads and Quality (the server says who)
-function owesPrev(){ const m=ME(); return isAgent()&&!!m.first&&m.first<month()+'-01'&&!mDoneP(prevMonth()); }
+function owesPrev(){ const m=ME(); if(!isAgent()||mDoneP(prevMonth())) return false; return m.owePrev!=null?!!m.owePrev:(!!m.first&&m.first<month()+'-01'); }
 function owedMonth(){ if(!isAgent()||!Array.isArray(ME().mDone)) return null; // an old scorecard script: no lock
   if(monthOpen()&&!mDoneP(month())) return month(); return owesPrev()?prevMonth():null; }
 function closeGate(){ const g=$('qzGate'); if(g){ g.remove(); document.documentElement.style.overflow=''; } }
