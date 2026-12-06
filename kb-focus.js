@@ -22,8 +22,8 @@ const SINCE='2026-11-29';
    To end one early, delete its line. */
 const NOTICES=[
  {id:'waleed-leave',from:'2026-12-03',until:'2026-12-17',
-  ar:'تنبيه من الكواليتي (3 ديسمبر): د. وليد شمحوط (تغذية) في إجازة، والدكتور المتواجد في المركز دلوقتي د. محمود بس. متحجزش أي ميعاد مع د. وليد. لو العميل طالب د. وليد بالاسم، قوله إنه في إجازة واعرض عليه الحجز مع د. محمود. ولو مش متأكد من مواعيد د. محمود، اسأل التيم ليدر قبل ما تأكد الميعاد.',
-  en:'Notice from Quality (3 Dec): Dr. Waleed Shamhot (nutrition) is on leave, and the only doctor at the center now is Dr. Mahmoud. Don\'t book anything with Dr. Waleed. If a customer asks for Dr. Waleed by name, say he is on leave and offer a booking with Dr. Mahmoud. If you are not sure of Dr. Mahmoud\'s hours, check with your team leader before confirming.'},
+  ar:'تنبيه من الكواليتي (3 ديسمبر): د. وليد شمحوط (تغذية) في إجازة، والدكتور المتواجد في المركز دلوقتي د. محمود بس. متحجزش أي ميعاد مع د. وليد. لو العميل طالب د. وليد بالاسم، قوله إنه في إجازة واعرض عليه الحجز مع د. محمود. مواعيد د. محمود: السبت لحد الخميس، من 12 الضهر لـ 8 بالليل.',
+  en:'Notice from Quality (3 Dec): Dr. Waleed Shamhot (nutrition) is on leave, and the only doctor at the center now is Dr. Mahmoud. Don\'t book anything with Dr. Waleed. If a customer asks for Dr. Waleed by name, say he is on leave and offer a booking with Dr. Mahmoud. Dr. Mahmoud\'s hours: Saturday to Thursday, 12 PM to 8 PM.'},
  {id:'no-union-day',from:'2026-12-06',until:'2026-12-31',
   ar:'تنبيه من الكواليتي (6 ديسمبر): بتعليمات د. عماد، متجيبش سيرة عيد الاتحاد (اليوم الوطني) خالص في المكالمات ولا في رسايل الواتساب. العروض نفسها زي ما هي بنفس الأسعار وكمّل اعرضها عادي، بس قول "عندنا دلوقتي عرض خاص" أو "عروضنا الحالية".',
   en:'Notice from Quality (6 Dec): per Dr. Emad\'s instructions, don\'t mention UAE Union Day (National Day) at all on calls or in WhatsApp messages. The offers and prices stay the same, so keep promoting them, but say "we currently have a special offer" or "our current offers".'},
@@ -428,7 +428,7 @@ document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-kf]'); 
 /* ---------------- call scripts: short hook on the focus services ---------------- */
 if(typeof FLOWS!=='undefined'&&FLOWS.length>=2){
   let DOCS=L('اعرض الاستشارة المجانية واقفل باختيارين. قول اسم الدكتور حسب الخدمة: الليزر والسيلوتريكس مع د. ياسمين درويش، أخصائية الجلدية والتجميل وخبرتها أكتر من 10 سنين. المونجارو والتغذية مع د. وليد شمحوط، أخصائي التغذية العلاجية.','Offer the free consultation and close with two choices. Name the doctor by service: laser and Cellutrix with Dr. Yasmine Darwish, dermatology and aesthetics specialist with 10+ years; Mounjaro and nutrition with Dr. Waleed Shamhot, clinical nutrition specialist.');
-  if(noticeOn('waleed-leave')) DOCS=DOCS.replace('د. وليد شمحوط، أخصائي التغذية العلاجية','د. محمود (د. وليد شمحوط في إجازة دلوقتي)').replace('Dr. Waleed Shamhot, clinical nutrition specialist','Dr. Mahmoud (Dr. Waleed Shamhot is on leave now)');
+  if(noticeOn('waleed-leave')) DOCS=DOCS.replace('د. وليد شمحوط، أخصائي التغذية العلاجية','د. محمود، دكتور التغذية (د. وليد شمحوط في إجازة دلوقتي)').replace('Dr. Waleed Shamhot, clinical nutrition specialist','Dr. Mahmoud, nutrition doctor (Dr. Waleed Shamhot is on leave now)');
   const DOCSAY=L('أول خطوة إن حضرتك تشرفينا في المركز، والاستشارة الأولى مع الدكتور مجانية، وهو اللي بيحدد الأنسب لحضرتك. يناسبك بكرة الساعة 5 العصر، ولا 8 بالليل؟ (في الفجيرة: "الاستشارة بـ 200 درهم، وبتتخصم من سعر الباكدج أو الخدمة لو حجزتي بعدها.")','The first step is to visit us; the first consultation with the doctor is free, and the doctor decides what suits you best. Would tomorrow at 5 pm or 8 pm suit you? (Fujairah: "The consultation is 200 AED, deducted from the package or service if you book after it.")');
   const C=CARDS.reduce((m,c)=>(m[c.k]=c,m),{});
   const pitchSteps=[
