@@ -1,7 +1,7 @@
 /* =====================================================================
    "العروض الحالية / Current focus offers" (29 Nov 2026)
    The client asked agents to pitch ONLY a short list of services until
-   they master them (laser Eid Al Etihad offers, Cellutrix course,
+   they master them (laser special offers, Cellutrix course,
    Mounjaro course). Everything else stays searchable as before.
    - Adds a "focus" view, shown first and opened by default (no #hash).
    - Adds the focus offers to OFFERS (search, Noor, WhatsApp sender, study).
@@ -23,7 +23,10 @@ const SINCE='2026-11-29';
 const NOTICES=[
  {id:'waleed-leave',from:'2026-12-03',until:'2026-12-17',
   ar:'تنبيه من الكواليتي (3 ديسمبر): د. وليد شمحوط (تغذية) في إجازة، والدكتور المتواجد في المركز دلوقتي د. محمود بس. متحجزش أي ميعاد مع د. وليد. لو العميل طالب د. وليد بالاسم، قوله إنه في إجازة واعرض عليه الحجز مع د. محمود. ولو مش متأكد من مواعيد د. محمود، اسأل التيم ليدر قبل ما تأكد الميعاد.',
-  en:'Notice from Quality (3 Dec): Dr. Waleed Shamhot (nutrition) is on leave, and the only doctor at the center now is Dr. Mahmoud. Don\'t book anything with Dr. Waleed. If a customer asks for Dr. Waleed by name, say he is on leave and offer a booking with Dr. Mahmoud. If you are not sure of Dr. Mahmoud\'s hours, check with your team leader before confirming.'}
+  en:'Notice from Quality (3 Dec): Dr. Waleed Shamhot (nutrition) is on leave, and the only doctor at the center now is Dr. Mahmoud. Don\'t book anything with Dr. Waleed. If a customer asks for Dr. Waleed by name, say he is on leave and offer a booking with Dr. Mahmoud. If you are not sure of Dr. Mahmoud\'s hours, check with your team leader before confirming.'},
+ {id:'no-union-day',from:'2026-12-06',until:'2026-12-31',
+  ar:'تنبيه من الكواليتي (6 ديسمبر): بتعليمات د. عماد، متجيبش سيرة عيد الاتحاد (اليوم الوطني) خالص في المكالمات ولا في رسايل الواتساب. العروض نفسها زي ما هي بنفس الأسعار وكمّل اعرضها عادي، بس قول "عندنا دلوقتي عرض خاص" أو "عروضنا الحالية".',
+  en:'Notice from Quality (6 Dec): per Dr. Emad\'s instructions, don\'t mention UAE Union Day (National Day) at all on calls or in WhatsApp messages. The offers and prices stay the same, so keep promoting them, but say "we currently have a special offer" or "our current offers".'},
 ];
 const uaeToday=()=>{ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } };
 const liveNotices=()=>{ const t=uaeToday(); return NOTICES.filter(n=>t>=n.from&&(!n.until||t<=n.until)); };
@@ -32,7 +35,7 @@ function addNotices(){ const m=document.getElementById('main'); if(!m||m.querySe
   m.insertAdjacentHTML('afterbegin',on.map(n=>`<div class="kf-notice" role="alert"><span>⚠️</span><p>${e_(L(n.ar,n.en))}</p></div>`).join('')); }
 
 /* ---------------- offers data ---------------- */
-// Laser prices from the client's message (29 Nov 2026). 3 sessions, Candela GentleMax Pro Plus, Eid Al Etihad offers.
+// Laser prices from the client's message (29 Nov 2026). 3 sessions, Candela GentleMax Pro Plus, special offers.
 const LASER=[
   {id:'eid_laser_3',     who:L('سيدات','Women'),area:L('فل بادي من غير البطن والضهر','Full body without belly & back'),price:555},
   {id:'eid_laser_men_3', who:L('رجال','Men'),  area:L('فل بادي من غير البطن والضهر','Full body without belly & back'),price:700},
@@ -40,13 +43,13 @@ const LASER=[
   {id:'eid_laser_m_full',who:L('رجال','Men'),  area:L('فل بادي بالبطن والضهر','Full body with belly & back'),price:1000}
 ];
 const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-const laserName=r=>L(`ليزر ${r.who} 3 جلسات ${r.area} (كانديلا) — عيد الاتحاد`,`Laser, ${r.who}: 3 sessions, ${r.area.toLowerCase()} (Candela) — Eid Al Etihad`);
+const laserName=r=>L(`ليزر ${r.who} 3 جلسات ${r.area} (كانديلا) — عرض خاص`,`Laser, ${r.who}: 3 sessions, ${r.area.toLowerCase()} (Candela) — Special Offer`);
 const LASER_QA=[
   [L('الجهاز ده إيه؟','Which device is it?'),L('جهاز كانديلا جنتل ماكس برو بلس، النسخة البيضا الأحدث من كانديلا، وفيه نظام تبريد بيخلي الجلسة أريح بكتير.','Candela GentleMax Pro Plus, the newest white version from Candela, with a cooling system that makes the session much more comfortable.')],
   [L('يوجع؟','Does it hurt?'),L('الإحساس بسيط ومحتمل، والجهاز فيه تبريد مع الجلسة بيخليها أريح بكتير. والأخصائية بتظبط الإعدادات حسب بشرتك.','It is a light, bearable feeling, and the device cools the skin during the session, so it is much more comfortable. The specialist sets it for your skin.')],
   [L('3 جلسات كفاية؟','Are 3 sessions enough?'),L('عدد الجلسات بيختلف حسب الشعر والبشرة، والأخصائية بتحدد ده في الاستشارة. والـ 3 جلسات دي بداية ممتازة بسعر العرض.','The number of sessions depends on the hair and skin, and the specialist decides in the consultation. These 3 sessions are a great start at the offer price.')],
   [L('يعني إيه "من غير البطن والضهر"؟','What does "without belly & back" mean?'),L('الجسم كله ما عدا البطن والضهر. ولو حابة تضيفيهم، فيه العرض التاني بالبطن والضهر (سيدات 850، رجال 1,000).','The whole body except the belly and back. To add them, take the other offer with belly & back (women 850, men 1,000).')],
-  [L('ينفع أقسّط؟','Can I pay in instalments?'),L('عروض عيد الاتحاد متاحة بالتقسيط مع تابي وتمارا.','The Eid Al Etihad offers can be paid in instalments with Tabby and Tamara.')]
+  [L('ينفع أقسّط؟','Can I pay in instalments?'),L('العروض الخاصة متاحة بالتقسيط مع تابي وتمارا.','The current offers can be paid in instalments with Tabby and Tamara.')]
 ];
 const CELL_QA=[
   [L('كام إبرة هحتاج؟','How many injections will I need?'),L('أغلب العملاء بيحتاجوا إبرة واحدة ضمن الكورس، وفي حالات قليلة حسب كمية الدهون ممكن نحتاج إبر تانية. الدكتور هو اللي بيقرر ده بعد الكشف وفحص السيكا.','Most customers need one injection in the course. In a few cases, depending on the amount of fat, more may be needed. The doctor decides after the check-up and the Seca scan.')],
@@ -72,18 +75,18 @@ const MOUN_QA=[
 
 const NEW_OFFERS=[
   {id:'eid_laser_w_full',camp:'eid55',need:'laser',tier:'upgrade',cat:'laser',guide:'laser',st:'ok',slide:L('رسالة الكلاينت 29 نوفمبر','Client message, 29 Nov'),
-   ar:'ليزر سيدات 3 جلسات فل بادي بالبطن والضهر (كانديلا) — عرض عيد الاتحاد',en:'Laser, women: 3 sessions full body with belly & back (Candela) — Eid Al Etihad',
+   ar:'ليزر سيدات 3 جلسات فل بادي بالبطن والضهر (كانديلا) — عرض خاص',en:'Laser, women: 3 sessions full body with belly & back (Candela) — Special Offer',
    price:'850',pn:L('3 جلسات · سيدات · الجسم كله بالبطن والضهر','3 sessions · women · full body with belly & back'),
    what:L('3 جلسات ليزر إزالة شعر للجسم كله شامل البطن والضهر، بجهاز كانديلا جنتل ماكس برو بلس.','3 laser hair-removal sessions for the whole body including belly and back, with the Candela GentleMax Pro Plus.'),
    who:L('عميلة عايزة الجسم كله ومعاه البطن والضهر.','A woman who wants the whole body including belly and back.'),
-   say:L('بمناسبة عيد الاتحاد، 3 جلسات ليزر فل بادي بالبطن والضهر بجهاز كانديلا بـ 850 درهم بس قبل الضريبة.','For Eid Al Etihad: 3 full-body laser sessions with belly & back on the Candela for only 850 AED before VAT.'),
+   say:L('دلوقتي عندنا عرض: 3 جلسات ليزر فل بادي بالبطن والضهر بجهاز كانديلا بـ 850 درهم بس قبل الضريبة.','Current offer: 3 full-body laser sessions with belly & back on the Candela for only 850 AED before VAT.'),
    qa:LASER_QA,caution:''},
   {id:'eid_laser_m_full',camp:'eid55',need:'laser',tier:'upgrade',cat:'laser',guide:'laser',st:'ok',slide:L('رسالة الكلاينت 29 نوفمبر','Client message, 29 Nov'),
-   ar:'ليزر رجال 3 جلسات فل بادي بالبطن والضهر (كانديلا) — عرض عيد الاتحاد',en:'Laser, men: 3 sessions full body with belly & back (Candela) — Eid Al Etihad',
+   ar:'ليزر رجال 3 جلسات فل بادي بالبطن والضهر (كانديلا) — عرض خاص',en:'Laser, men: 3 sessions full body with belly & back (Candela) — Special Offer',
    price:'1,000',pn:L('3 جلسات · رجال · الجسم كله بالبطن والضهر','3 sessions · men · full body with belly & back'),
    what:L('3 جلسات ليزر إزالة شعر للرجال للجسم كله شامل البطن والضهر، بجهاز كانديلا جنتل ماكس برو بلس.','3 laser hair-removal sessions for men, whole body including belly and back, with the Candela GentleMax Pro Plus.'),
    who:L('عميل راجل عايز الجسم كله ومعاه البطن والضهر.','A man who wants the whole body including belly and back.'),
-   say:L('بمناسبة عيد الاتحاد، 3 جلسات ليزر فل بادي للرجالة بالبطن والضهر بجهاز كانديلا بـ 1,000 درهم قبل الضريبة.','For Eid Al Etihad: 3 full-body laser sessions for men with belly & back on the Candela for 1,000 AED before VAT.'),
+   say:L('دلوقتي عندنا عرض: 3 جلسات ليزر فل بادي للرجالة بالبطن والضهر بجهاز كانديلا بـ 1,000 درهم قبل الضريبة.','Current offer: 3 full-body laser sessions for men with belly & back on the Candela for 1,000 AED before VAT.'),
    qa:LASER_QA,caution:''},
   {id:'focus_cellutrix',camp:'focus',need:'local_fat',tier:'start',cat:'body',guide:'silutrix',st:'ok',slide:L('دليل بيع سيلوتريكس (الكلاينت)','Client Cellutrix sales playbook'),
    ar:'كورس إبرة سيلوتريكس لتذويب الدهون العنيدة (شهر كامل)',en:'Cellutrix fat-dissolving course (one full month)',
@@ -101,14 +104,14 @@ const NEW_OFFERS=[
    qa:MOUN_QA,caution:L('دوا بروشتة: في الجرعات قول بس الإجابات المعتمدة من الكواليتي (تبويب الأسئلة)، ومتجاوبش أي سؤال طبي تاني، الدكتور هو اللي يقرر. متقولش "مضمون" ولا أرقام نزول من غير "حسب الالتزام والدكتور بيحدد". ممنوع للحامل والمرضع. متقولش السعر لوحده، اربطه بالـ 4 حاجات اللي في الكورس.','Prescription medicine: on doses say only Quality\'s approved answers (Q&A tab), and answer no other medical questions; the doctor decides. Never say "guaranteed" or quote kilos without "if you follow the plan, the doctor decides". Not for pregnancy or breastfeeding. Never give the price alone; tie it to the 4 things in the course.')}
 ];
 // laser: update the two existing Eid laser cards to the client's latest prices (29 Nov)
-{ const w=OFFERS.find(o=>o.id==='eid_laser_3'); if(w){ w.ar='ليزر سيدات 3 جلسات فل بادي من غير البطن والضهر (كانديلا) — عرض عيد الاتحاد'; w.en='Laser, women: 3 sessions full body without belly & back (Candela) — Eid Al Etihad'; w.price='555';
+{ const w=OFFERS.find(o=>o.id==='eid_laser_3'); if(w){ w.ar='ليزر سيدات 3 جلسات فل بادي من غير البطن والضهر (كانديلا) — عرض خاص'; w.en='Laser, women: 3 sessions full body without belly & back (Candela) — Special Offer'; w.price='555';
     w.pn=L('3 جلسات · سيدات · الجسم كله من غير البطن والضهر','3 sessions · women · full body without belly & back');
-    w.say=L('بمناسبة عيد الاتحاد، 3 جلسات ليزر فل بادي من غير البطن والضهر بجهاز كانديلا بـ 555 درهم بس قبل الضريبة.','For Eid Al Etihad: 3 full-body laser sessions without belly & back on the Candela for only 555 AED before VAT.');
+    w.say=L('دلوقتي عندنا عرض: 3 جلسات ليزر فل بادي من غير البطن والضهر بجهاز كانديلا بـ 555 درهم بس قبل الضريبة.','Current offer: 3 full-body laser sessions without belly & back on the Candela for only 555 AED before VAT.');
     w.what=L('3 جلسات ليزر إزالة شعر للجسم كله ما عدا البطن والضهر، بجهاز كانديلا جنتل ماكس برو بلس.','3 laser hair-removal sessions for the whole body except belly and back, with the Candela GentleMax Pro Plus.');
     w.qa=LASER_QA.concat((w.qa||[]).filter(q=>!LASER_QA.some(x=>x[0]===q[0]))); w.caution=''; }
-  const m=OFFERS.find(o=>o.id==='eid_laser_men_3'); if(m){ m.ar='ليزر رجال 3 جلسات فل بادي من غير البطن والضهر (كانديلا) — عرض عيد الاتحاد'; m.en='Laser, men: 3 sessions full body without belly & back (Candela) — Eid Al Etihad'; m.price='700'; m.oldPrice='';
+  const m=OFFERS.find(o=>o.id==='eid_laser_men_3'); if(m){ m.ar='ليزر رجال 3 جلسات فل بادي من غير البطن والضهر (كانديلا) — عرض خاص'; m.en='Laser, men: 3 sessions full body without belly & back (Candela) — Special Offer'; m.price='700'; m.oldPrice='';
     m.pn=L('3 جلسات · رجال · الجسم كله من غير البطن والضهر','3 sessions · men · full body without belly & back');
-    m.say=L('بمناسبة عيد الاتحاد، 3 جلسات ليزر فل بادي للرجالة من غير البطن والضهر بجهاز كانديلا بـ 700 درهم قبل الضريبة.','For Eid Al Etihad: 3 full-body laser sessions for men without belly & back on the Candela for 700 AED before VAT.');
+    m.say=L('دلوقتي عندنا عرض: 3 جلسات ليزر فل بادي للرجالة من غير البطن والضهر بجهاز كانديلا بـ 700 درهم قبل الضريبة.','Current offer: 3 full-body laser sessions for men without belly & back on the Candela for 700 AED before VAT.');
     m.what=L('3 جلسات ليزر إزالة شعر للرجال للجسم كله ما عدا البطن والضهر، بجهاز كانديلا جنتل ماكس برو بلس.','3 laser hair-removal sessions for men, whole body except belly and back, with the Candela GentleMax Pro Plus.');
     m.qa=LASER_QA.slice(); m.caution=L('السعر اتغير من 655 لـ 700 حسب رسالة الكلاينت 29 نوفمبر.','Price changed from 655 to 700 per the client\'s message of 29 Nov.'); }
   if(typeof VARIANTS!=='undefined') VARIANTS.forEach(v=>{ if(v.o==='eid_laser_men_3') v.p=700; });
@@ -146,9 +149,9 @@ const NEW_OFFERS=[
 /* ---------------- the focus page ---------------- */
 const fo=id=>OFFERS.find(o=>o.id===id);
 const CARDS=[
- {k:'laser',icon:'⚡',tone:'laser',title:L('ليزر إزالة الشعر — عروض عيد الاتحاد','Laser hair removal — Eid Al Etihad offers'),
+ {k:'laser',icon:'⚡',tone:'laser',title:L('ليزر إزالة الشعر — العروض الخاصة','Laser hair removal — special offers'),
   sub:L('3 جلسات بجهاز كانديلا جنتل ماكس برو بلس (النسخة البيضا الأحدث)، وفيه تبريد بيخلي الجلسة أريح بكتير. متاح بالتقسيط مع تابي وتمارا.','3 sessions on the Candela GentleMax Pro Plus (the newest white version), with cooling for a much more comfortable session. Tabby and Tamara instalments available.'),
-  hook:L('بمناسبة عيد الاتحاد، عندنا عرض على ليزر إزالة الشعر بجهاز كانديلا: 3 جلسات فل بادي بـ 555 درهم بس.','For Eid Al Etihad we have a laser hair-removal offer on the Candela: 3 full-body sessions for only 555 AED.'),
+  hook:L('عندنا دلوقتي عرض على ليزر إزالة الشعر بجهاز كانديلا: 3 جلسات فل بادي بـ 555 درهم بس.','For Special Offer we have a laser hair-removal offer on the Candela: 3 full-body sessions for only 555 AED.'),
   ask:L('حضرتك عملتي ليزر قبل كده، ولا دي هتبقى أول مرة؟ وحابة الجسم كله بالبطن والضهر، ولا من غيرهم؟','Have you done laser before, or would this be your first time? Do you want the whole body with belly and back, or without?'),
   pitch:L('العرض 3 جلسات فل بادي بجهاز كانديلا جنتل ماكس برو بلس، أحدث نسخة، وفيه تبريد بيخلي الجلسة أريح بكتير. من غير البطن والضهر بـ 555 درهم، ولو حابة البطن والضهر معاهم يبقوا 850 درهم، قبل الضريبة، وتقدري تقسّطي مع تابي أو تمارا.','The offer is 3 full-body sessions on the Candela GentleMax Pro Plus, the newest version, with cooling that makes it much more comfortable. Without belly and back it is 555 AED; with belly and back it is 850 AED, before VAT, and you can pay with Tabby or Tamara.'),
   pitchMen:L('للرجالة: 3 جلسات فل بادي من غير البطن والضهر بـ 700 درهم، وبالبطن والضهر بـ 1,000 درهم، قبل الضريبة.','For men: 3 full-body sessions without belly and back for 700 AED, with belly and back for 1,000 AED, before VAT.'),
@@ -176,7 +179,7 @@ CELL_QA.splice(7,0,[L('فايدة الـ 4 فحوصات سيكا إيه؟','What
 const LEARN={
  laser:{rows:[
    [L('الجهاز','Device'),L('كانديلا جنتل ماكس برو بلس (Candela GentleMax Pro Plus)، النسخة البيضا الأحدث من كانديلا (مش النسخة الرمادي القديمة).','Candela GentleMax Pro Plus, the newest white version (not the older grey one).')],
-   [L('العرض','Offer'),L('عروض عيد الاتحاد الوطني: 3 جلسات. سيدات من غير البطن والضهر 555، رجال من غير البطن والضهر 700، سيدات بالبطن والضهر 850، رجال بالبطن والضهر 1,000 درهم.','Eid Al Etihad offers: 3 sessions. Women without belly & back 555, men without 700, women with belly & back 850, men with 1,000 AED.')],
+   [L('العرض','Offer'),L('العرض الحالي: 3 جلسات. سيدات من غير البطن والضهر 555، رجال من غير البطن والضهر 700، سيدات بالبطن والضهر 850، رجال بالبطن والضهر 1,000 درهم.','special offers: 3 sessions. Women without belly & back 555, men without 700, women with belly & back 850, men with 1,000 AED.')],
    [L('مخاوف العميل الـ 3','The customer\'s 3 fears'),L('الفعالية (عايز نتيجة حقيقية)، والألم (أكبر خوف خصوصاً لأول مرة)، والأمان (خوف من الحروق أو التصبغات). رد على الخوف اللي العميل قاله بس.','Effectiveness, pain (the biggest fear, especially first-timers) and safety (burns or pigmentation). Answer only the fear the customer raised.')],
    [L('الراحة','Comfort'),L('الجهاز فيه نظام تبريد بيخلي الجلسة أريح بكتير.','The device has a cooling system that makes the session much more comfortable.')],
    [L('عدد الجلسات','Number of sessions'),L('بيختلف حسب الشعر والبشرة، والأخصائية بتحدد. متوعدش بعدد جلسات أقل.','Depends on hair and skin; the specialist decides. Never promise fewer sessions.')]
@@ -242,8 +245,8 @@ const MOUN_DOSE_QA=[
 MOUN_QA.push(...MOUN_DOSE_QA);
 if(typeof UPDATES!=='undefined') UPDATES.unshift([L('30 نوفمبر 2026','30 Nov 2026'),L('اتضاف في كورس مونجارو 14 سؤال عن العيارات والجرعات بالإجابات المعتمدة من الكواليتي (عليها 💊). قولها زي ما هي، والدكتور هو اللي بيحدد الجرعة.','Added 14 Mounjaro strength and dose questions with Quality\'s approved answers (marked 💊) to the Mounjaro course. Say them as written; the doctor sets the dose.')]);
 const WA_MSG={
- laser:[L('أهلاً بحضرتك في مركز H&P الطبي – أبوظبي ✨\nبمناسبة عيد الاتحاد الوطني، عندنا عرض 3 جلسات ليزر فل بادي بجهاز كانديلا جنتل ماكس برو بلس (أحدث نسخة، وفيه تبريد بيخلي الجلسة أريح):\n• سيدات من غير البطن والضهر: 555 درهم\n• رجال من غير البطن والضهر: 700 درهم\n• سيدات بالبطن والضهر: 850 درهم\n• رجال بالبطن والضهر: 1,000 درهم\n💳 متاح التقسيط مع تابي وتمارا\n💡 حضرتك حابة الجسم كله بالبطن والضهر ولا من غيرهم، علشان أرتبلك الميعاد؟','Welcome to H&P Medical Center – Abu Dhabi ✨\nFor Eid Al Etihad: 3 full-body laser sessions on the Candela GentleMax Pro Plus (newest version, with cooling for a more comfortable session):\n• Women, without belly & back: 555 AED\n• Men, without belly & back: 700 AED\n• Women, with belly & back: 850 AED\n• Men, with belly & back: 1,000 AED\n💳 Tabby and Tamara instalments available\n💡 Would you like the whole body with belly & back or without, so I can book you in?'),
-   L('تم تأكيد ميعادك يا فندم في مركز H&P الطبي – أبوظبي 🗓️\n• اليوم والتاريخ: [اليوم]\n• الساعة: [الوقت]\n• الخدمة: عرض عيد الاتحاد – 3 جلسات ليزر [فل بادي من غير / بالبطن والضهر]','Your appointment at H&P Medical Center – Abu Dhabi is confirmed 🗓️\n• Day & date: [day]\n• Time: [time]\n• Service: Eid Al Etihad offer – 3 laser sessions [full body without / with belly & back]')],
+ laser:[L('أهلاً بحضرتك في مركز H&P الطبي – أبوظبي ✨\nعندنا دلوقتي عرض 3 جلسات ليزر فل بادي بجهاز كانديلا جنتل ماكس برو بلس (أحدث نسخة، وفيه تبريد بيخلي الجلسة أريح):\n• سيدات من غير البطن والضهر: 555 درهم\n• رجال من غير البطن والضهر: 700 درهم\n• سيدات بالبطن والضهر: 850 درهم\n• رجال بالبطن والضهر: 1,000 درهم\n💳 متاح التقسيط مع تابي وتمارا\n💡 حضرتك حابة الجسم كله بالبطن والضهر ولا من غيرهم، علشان أرتبلك الميعاد؟','Welcome to H&P Medical Center – Abu Dhabi ✨\nCurrent offer: 3 full-body laser sessions on the Candela GentleMax Pro Plus (newest version, with cooling for a more comfortable session):\n• Women, without belly & back: 555 AED\n• Men, without belly & back: 700 AED\n• Women, with belly & back: 850 AED\n• Men, with belly & back: 1,000 AED\n💳 Tabby and Tamara instalments available\n💡 Would you like the whole body with belly & back or without, so I can book you in?'),
+   L('تم تأكيد ميعادك يا فندم في مركز H&P الطبي – أبوظبي 🗓️\n• اليوم والتاريخ: [اليوم]\n• الساعة: [الوقت]\n• الخدمة: عرض خاص – 3 جلسات ليزر [فل بادي من غير / بالبطن والضهر]','Your appointment at H&P Medical Center – Abu Dhabi is confirmed 🗓️\n• Day & date: [day]\n• Time: [time]\n• Service: Special offer – 3 laser sessions [full body without / with belly & back]')],
  cell:[L('أهلاً بحضرتك في مركز H&P الطبي – أبوظبي ✨\nيسعدنا نساعدك تتخلصي من الدهون الموضعية العنيدة وتصغّري المقاس بالسنتي مع كورس إبرة سيلوتريكس المتكامل (شهر كامل).\nالكورس شامل:\n✅ إبرة سيلوتريكس الإسبانية الأصلية لتذويب الدهون العنيدة (البطن، الجنب، الدقن المزدوج، الدراعات، والرجلين) وشد الجلد\n✅ جلسة مساج ليمفاوي لتصريف الدهون المفتتة والسوائل\n✅ متابعة تغذية كل أسبوع لمدة شهر لنزول وزن من 4 لـ 8 كيلو في الشهر (مع الالتزام بتعليمات الأخصائي والمتابعة)\n✅ 4 فحوصات أسبوعية على جهاز السيكا الألماني لقياس الدهون والسوائل والعضلات\n💰 سعر الكورس كامل: 500 درهم بس\n💡 ممكن أعرف إيه أكتر منطقة حابة تصغّري مقاسها، علشان أرتبلك ميعاد التقييم وفحص السيكا مع الدكتور؟','Welcome to H&P Medical Center – Abu Dhabi ✨\nWe can help you get rid of stubborn local fat and lose inches with the complete one-month Cellutrix course.\nIncludes:\n✅ Original Spanish Cellutrix injection for stubborn fat (belly, flanks, double chin, arms, legs) and firmer skin\n✅ A lymphatic massage session to clear the broken-down fat and fluid\n✅ Weekly nutrition follow-up for a month, for 4–8 kg a month (if you follow the dietitian and attend)\n✅ 4 weekly scans on the German Seca device for fat, fluid and muscle\n💰 Full course: only 500 AED\n💡 Which area would you most like to reduce, so I can book your assessment and Seca scan with the doctor?'),
    L('تم تأكيد ميعادك يا فندم في مركز H&P الطبي – أبوظبي 🗓️\n• اليوم والتاريخ: [اليوم]\n• الساعة: [الوقت]\n• الخدمة: التقييم الطبي + أول فحص على جهاز السيكا + بدء كورس سيلوتريكس (الإبرة + المساج الليمفاوي + متابعة تغذية شهر + 4 فحوصات سيكا بـ 500 درهم)','Your appointment at H&P Medical Center – Abu Dhabi is confirmed 🗓️\n• Day & date: [day]\n• Time: [time]\n• Service: medical assessment + first Seca scan + start of the Cellutrix course (injection + lymphatic massage + 1 month nutrition + 4 Seca scans for 500 AED)')],
  moun:[L('أهلاً بحضرتك في مركز H&P الطبي – أبوظبي ✨\nيسعدنا نساعدك توصلي لهدفك وتنزلي من 5 لـ 12 كيلو في الشهر (حسب الالتزام واستجابة الجسم) مع كورس المونجارو الطبي المتكامل (3 شهور).\nالكورس شامل:\n✅ إبر المونجارو الأصلية المعتمدة لمدة 3 شهور\n✅ متابعة طبية كل أسبوع لضبط الجرعة وتجنب الغثيان وثبات الوزن\n✅ متابعة تغذية كل أسبوع لحماية العضلات ومنع ترهل الجلد\n✅ فحص كل أسبوع على جهاز السيكا الألماني لقياس الدهون والسوائل ومعدل الحرق\n💰 سعر الكورس للـ 3 شهور: 2,800 درهم بس\n💡 ممكن أعرف حضرتك حابة تنزلي كام كيلو تقريباً، علشان أرتبلك ميعاد التقييم مع الدكتور؟','Welcome to H&P Medical Center – Abu Dhabi ✨\nWe can help you reach your goal and lose 5–12 kg a month (depending on commitment and your body\'s response) with the complete 3-month medical Mounjaro course.\nIncludes:\n✅ Original approved Mounjaro pens for 3 months\n✅ Weekly medical follow-up to set the dose and avoid nausea and plateaus\n✅ Weekly nutrition follow-up to protect muscle and prevent sagging\n✅ A weekly German Seca scan for fat, fluid and burn rate\n💰 3-month course: only 2,800 AED\n💡 Roughly how many kilos would you like to lose, so I can book your assessment with the doctor?'),
@@ -405,7 +408,7 @@ if(!VIEWS.some(v=>v[0]==='focus')) VIEWS.unshift(['focus',L('⭐ العروض ا
 // landing page: open "focus" when the link has no #section
 if(!(location.hash||'').slice(1)) VIEW='focus';
 // banner on the home and offers pages
-const banner=()=>`<a class="kf-banner" href="#focus" data-kf="view" data-v="focus"><span>⭐</span><b>${L('العروض الحالية: ليزر عيد الاتحاد + سيلوتريكس 500 + مونجارو 2,800 + 🆕 ريتا 3,200','Current focus: Eid laser + Cellutrix 500 + Mounjaro 2,800 + 🆕 Reta 3,200')}</b><em>${L('افتح','Open')} ${EN?'→':'←'}</em></a>`;
+const banner=()=>`<a class="kf-banner" href="#focus" data-kf="view" data-v="focus"><span>⭐</span><b>${L('العروض الحالية: عرض الليزر + سيلوتريكس 500 + مونجارو 2,800 + 🆕 ريتا 3,200','Current focus: laser offer + Cellutrix 500 + Mounjaro 2,800 + 🆕 Reta 3,200')}</b><em>${L('افتح','Open')} ${EN?'→':'←'}</em></a>`;
 ['home','offers'].forEach(k=>{ if(SEC[k]){ const f=SEC[k]; SEC[k]=function(){ return banner()+f.apply(this,arguments); }; } });
 
 document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-kf]'); if(!b) return; const k=b.dataset.kf;
@@ -519,7 +522,7 @@ const wrapGo=()=>{ const _go=go; go=function(t){ try{ const vw=typeof viewOf==='
 
 /* ---------------- one current offer per service (30 Nov) ----------------
    Agents were confused by several offers at different prices for the same service.
-   SUPER maps every older offer to the one that replaces it (focus first, then Eid Al Etihad).
+   SUPER maps every older offer to the one that replaces it (focus first, then Special Offer).
    - Send to customer: older offers are hidden; picking one anywhere sends the current one.
    - Offer lists: older cards go to the end with a clear "not the current offer" line. */
 const SUPER={mounjaro:'focus_mounjaro',eid_mounjaro:'focus_mounjaro',

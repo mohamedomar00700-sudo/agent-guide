@@ -241,7 +241,7 @@ function offerMini(o){
 SEC.fit=fitHtml;
 
 /* =============== SERVICE 360: pick a service, see price, upsell and cross-sell together =============== */
-const CATE={union:'🇦🇪',botox:'💉',filler:'💋',skin:'✨',body:'🔥',weight:'⚖️',laser:'⚡',hair:'🌿'};
+const CATE={union:'⭐',botox:'💉',filler:'💋',skin:'✨',body:'🔥',weight:'⚖️',laser:'⚡',hair:'🌿'};
 const AED=L('درهم','AED');
 function priceSay(o){
   if(!o||o.st!=='ok') return L('والسعر هأكده لحضرتك قبل الحجز','and I will confirm the price before booking');
