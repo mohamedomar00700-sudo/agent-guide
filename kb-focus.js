@@ -376,6 +376,10 @@ function resultsHtml(q){ if(!IDX) buildIdx(); const words=nz(q).split(/\s+/).fil
   const syn=typeof SYN!=='undefined'?SYN:{};
   const hit=it=>words.every(w=>has_(it.n,w)||(syn[w]&&nz(syn[w]).split(/\s+/).some(s=>s&&it.n.includes(s))));
   const r=IDX.filter(hit).slice(0,30);
+  // 6 Dec 2026 (KB misses: "ريستال" typed here): not a focus service -> show the matches from all of Bousla right here,
+  // and only call it a miss (.kf-none, logged) when the whole guide has nothing either.
+  if(!r.length){ let all=[]; try{ all=typeof search==='function'?search(q).slice(0,6):[]; }catch(e){}
+    if(all.length) return `<div class="kf-other"><div class="kf-res-n">${L('مش من العروض الحالية، بس لقيته في بوصلة:','Not a focus offer, but found in Bousla:')}</div>${all.map(e=>`<button class="kf-ohit" data-kf="go" data-g="${e_(e.go)}"><small>${e_(e.sec)}</small><b>${mark(e.title,q)}</b><span>${e_(String(e.sub||'').slice(0,110))}</span></button>`).join('')}<button class="kp-chip" data-kf="askall" data-v="${e_(q)}">${L('كل النتايج في بوصلة','All results in Bousla')}</button></div>`; }
   if(!r.length) return `<div class="kf-none">${L('مفيش نتيجة في العروض الحالية. جرّب كلمة تانية، أو','Nothing in the focus offers. Try another word, or')} <button class="kp-chip" data-kf="askall" data-v="${e_(q)}">${L('دوّر في بوصلة كلها','search all of Bousla')}</button></div>`;
   return `<div class="kf-res-n">${L(r.length+' نتيجة','Results: '+r.length)}</div>`+r.map(it=>`<div class="kf-hit"><div class="kf-ll"><span><span class="kf-tag t-${it.c.tone||'gen'}">${it.c.icon} ${e_(it.c.title.replace(/ — .*$/,'').replace(/ \(.*\)$/,''))}</span> ${e_(it.t)}</span><span class="kf-hacts">${cp(it.x)}<button class="ib" data-kf="open" data-s="${it.c.k}" data-t="${it.tab}">${L('افتح','Open')}</button></span></div><p>${mark(it.x,q)}</p></div>`).join(''); }
 function cardHtml(c){
@@ -417,6 +421,7 @@ document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-kf]'); 
   else if(k==='open'){ ev.preventDefault(); FSVC=b.dataset.s; if(b.dataset.t!=='gen'){ FTAB=b.dataset.t; sset('kf-tab',FTAB); } sset('kf-svc',FSVC); FQ=''; renderMain(); const el=document.getElementById('kf-main'); if(el) el.scrollIntoView({block:'start'}); }
   else if(k==='hint'){ ev.preventDefault(); FQ=b.dataset.v; const i=document.getElementById('kf-q'); if(i){ i.value=FQ; i.focus(); } showRes(); }
   else if(k==='askall'){ ev.preventDefault(); const i=document.getElementById('q')||document.querySelector('.sbox input'); if(i){ i.value=b.dataset.v; i.focus(); i.dispatchEvent(new Event('input',{bubbles:true})); } }
+  else if(k==='go'){ ev.preventDefault(); if(typeof go==='function') go(b.dataset.g); }
   else if(k==='view'){ ev.preventDefault(); ev.stopPropagation(); setView(b.dataset.v); }
 },true);
 
@@ -620,6 +625,7 @@ const css=`
 .kf-res{display:grid;gap:8px}.kf-res-n{color:var(--muted);font-size:13px}
 .kf-hit{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 12px}.kf-hit p{margin:4px 0 0;font-size:14.5px;white-space:pre-wrap}.kf-hit mark{background:var(--amber-soft);color:inherit;border-radius:3px}
 .kf-hacts{display:flex;gap:6px}.kf-tag{border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--ink);font-weight:700;margin-inline-end:4px}
+.kf-other{display:grid;gap:6px}.kf-ohit{display:grid;gap:2px;text-align:start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}.kf-ohit:hover{border-color:var(--accent,#0a7)}.kf-ohit small{color:var(--muted)}.kf-ohit span{color:var(--muted);font-size:13px}.kf-other .kp-chip{justify-self:start}
 .kf-none{background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .kf-gen{display:grid;gap:12px}.kf-steps-l{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.kf-steps-l span{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:13px}
 .kf,.kf>*,#kf-main,#kf-main>*,.kf-res,.kf-head,.kf-head>*,.kf-card,.kf-pane{min-width:0;max-width:100%}
