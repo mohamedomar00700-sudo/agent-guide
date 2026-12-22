@@ -3107,7 +3107,7 @@ const U=EN?{tab:'🏆 Quiz',eyebrow:'Every day',title:'Daily quiz',intro:'5 quic
   start:'Start today\'s quiz',startM:'Start the monthly quiz',done:'Today\'s quiz is done',again:'Practise again',
   check:'Check',cont:'Continue',finish:'See my result',great:['Great job!','Spot on!','Excellent!','You nailed it!','Perfect!'],oops:'Not quite. The right answer:',combo:n=>n+' in a row',comboT:'Best run',q:'Question',of:'of',
   saved:'Saved to the leaderboard ✓',notSaved:'Not saved yet. It will be sent next time you open the guide.',dup:'Today\'s score was already saved; this try isn\'t counted.',signedOut:'You were signed out. Sign in again and it will be sent.',
-  monthT:'Monthly quiz',monthOpen:'Open now until the end of the month: 15 questions, one try.',monthSoon:d=>'Opens on '+d+' (the last 3 days of the month).',monthDone:'Done',
+  monthT:'Monthly quiz',monthOpen:'Open now until the end of the month: 15 questions, one try.',monthSoon:d=>'Opens on '+d+' (open from the 10th to the end of the month).',monthDone:'Done',
   streak:'day streak',streakNone:'Start your streak today',streakKeep:'Do today\'s quiz to keep your streak',streakSafe:'Fridays and Saturdays never break it',xp:'XP',level:'Level',toNext:n=>n+' XP to the next level',maxLevel:'Top level!',
   weekT:'This week',badgesT:'Badges',badgeLocked:'Not yet',
   notesT:'This week\'s team notes',notesSub:(n,d)=>'The items missed most in the team\'s scored calls (last '+d+' days, '+n+' evaluations). No names.',missed:(m,o)=>m+' of '+o+' calls',tip:'Coaching tip',crit:'Critical',
@@ -3123,7 +3123,7 @@ const U=EN?{tab:'🏆 Quiz',eyebrow:'Every day',title:'Daily quiz',intro:'5 quic
   start:'ابدأ كويز النهارده',startM:'ابدأ الكويز الشهري',done:'خلصت كويز النهارده',again:'اتدرب تاني',
   check:'تأكيد',cont:'كمّل',finish:'شوف نتيجتي',great:['برافو!','عاش!','ممتاز!','جامد جداً!','مظبوط!'],oops:'مش مظبوط. الإجابة الصح:',combo:n=>n+' ورا بعض',comboT:'أطول سلسلة',q:'سؤال',of:'من',
   saved:'اتسجلت في الليدر بورد ✓',notSaved:'لسه متسجلتش. هتتبعت أول ما تفتح الدليل تاني.',dup:'درجة النهارده متسجلة قبل كده، والمحاولة دي مش هتتحسب.',signedOut:'اتعملك خروج. ادخل تاني وهتتبعت.',
-  monthT:'الكويز الشهري',monthOpen:'مفتوح دلوقتي لحد آخر الشهر: 15 سؤال، ومحاولة واحدة.',monthSoon:d=>'هيفتح يوم '+d+' (آخر 3 أيام في الشهر).',monthDone:'خلصته',
+  monthT:'الكويز الشهري',monthOpen:'مفتوح دلوقتي لحد آخر الشهر: 15 سؤال، ومحاولة واحدة.',monthSoon:d=>'هيفتح يوم '+d+' (مفتوح من يوم 10 لحد آخر الشهر).',monthDone:'خلصته',
   streak:'يوم ورا بعض',streakNone:'ابدأ الستريك بتاعك النهارده',streakKeep:'حل كويز النهارده علشان الستريك ميقفش',streakSafe:'الجمعة والسبت مبيكسروش الستريك',xp:'XP',level:'المستوى',toNext:n=>'فاضل '+n+' XP للمستوى الجاي',maxLevel:'أعلى مستوى!',
   weekT:'الأسبوع ده',badgesT:'البادجات',badgeLocked:'لسه',
   notesT:'ملاحظات الأسبوع للتيم',notesSub:(n,d)=>'أكتر حاجات اتنست في مكالمات التيم المتقيّمة (آخر '+d+' يوم، '+n+' تقييم). من غير أسماء.',missed:(m,o)=>m+' من '+o+' مكالمة',tip:'الكوتشينج',crit:'حرج',
@@ -3296,7 +3296,8 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>ymd(new Date()), month=()=>today().slice(0,7);
 const lastDay=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()};
-const monthOpen=()=>new Date().getDate()>=lastDay()-2;
+const MONTH_FROM=10; // the monthly quiz is open from the 10th to the end of the month
+const monthOpen=()=>new Date().getDate()>=MONTH_FROM;
 const prevMonth=()=>{const d=new Date();return ymd(new Date(d.getFullYear(),d.getMonth()-1,15)).slice(0,7)};
 const monthName=per=>{try{return new Date(per+'-15T12:00:00').toLocaleString(EN?'en-GB':'ar-EG',{month:'long'})}catch(e){return per}};
 function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}
@@ -3569,7 +3570,7 @@ function quizHtml(){
   const sh=`<div class="sh"><div class="eyebrow">${U.eyebrow}</div><h2>${U.title}</h2><p>${U.intro}</p></div>`;
   if(!SES) return `<section id="quiz" class="qz">${sh}${signHtml()}${notesHtml(5)}${boardHtml()}</section>`;
   const m=ME(), dd=ls.get(doneKey('daily',today()),null)||(m&&m.doneToday?{}:null), md=ls.get(doneKey('monthly',month()),null);
-  const xp=(m?m.points:0)*10, lv=levelOf(xp), st=m?m.streak:0, open=monthOpen(), ld=lastDay()-2, got=earned(m);
+  const xp=(m?m.points:0)*10, lv=levelOf(xp), st=m?m.streak:0, open=monthOpen(), ld=MONTH_FROM, got=earned(m);
   const first=String(SES.name).split(' ')[0];
   return `<section id="quiz" class="qz">${sh}
    ${AVPICK||!myAv()?avPickHtml():''}<div class="panel" style="display:grid;gap:12px"><div class="qhero">${myAv()?`<button class="qavbtn" data-a="qzavopen" title="${U.avChange}">${avImg(myAv())}<span class="ed">✎</span></button>`:`<div class="nr">${noorSvg(dd?'happy':'think')}</div>`}<div><b style="font-size:18px">${esc(U.hi(first))}</b>
@@ -3614,7 +3615,7 @@ function popup(){ if($('qzGate')) return; if(Date.now()<ls.get('tj-quiz-snooze',
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePop(); });
 
 // ---------- the monthly quiz comes first ----------
-// On the last 3 days of the month, and the next month for anyone who missed it, the guide opens on the monthly quiz for
+// From the 10th to the end of the month, and the next month for anyone who missed it, the guide opens on the monthly quiz for
 // signed-in agents, team leads and Quality (not the owner or Hussein) until they do it. "I'm on a call" lets them in for 10 minutes (the leads
 // see how often). Nothing is locked when we can't tell who you are or the scorecard can't be reached.
 const G=EN?{t:'The monthly quiz comes first',late:m=>'You missed the '+m+' monthly quiz',sub:'15 questions, about 5 minutes, one try. The guide opens as soon as you finish.',
