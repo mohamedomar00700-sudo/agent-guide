@@ -504,7 +504,7 @@ function logMiss(q,src){
   try{ fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{}); }catch(e){}
 }
 if(typeof showRes==='function'){ const _sr=showRes; showRes=function(){ _sr(); clearTimeout(MT); const q=$('q').value.trim(); if(q.length>=3&&typeof RES!=='undefined'&&!RES.length) MT=setTimeout(()=>{ if($('q').value.trim()===q) logMiss(q,'search'); },2500); }; }
-if(typeof botSend==='function'&&typeof botAsk==='function'){ const _bs=botSend; botSend=function(q){ try{ const r=botAsk(String(q||'')); if(r&&r.kind==='none') logMiss(q,'noor'); }catch(e){} return _bs(q); }; }
+if(typeof botSend==='function'&&typeof botAsk==='function'){ const _bs=botSend; botSend=function(q){ try{ const r=botAsk(String(q||'')); if(r&&(r.kind==='none'||r.ctxMiss)) logMiss(q,'noor'); }catch(e){} return _bs(q); }; }
 // Every search box logs what found nothing (3 Dec 2026): the focus-offers search, the Ctrl K palette and the in-page
 // filters, not only the main search and Noor. Logged 2.5 s after typing stops, once per text per page load.
 document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.id&&!(t.dataset&&t.dataset.kff)) return; let src='', none=null;
@@ -519,7 +519,7 @@ const NAVK=[[/كويز|quiz|مسابق|ليدربورد|دوري/,'quiz'],[/حج
   [/شكوي|شكاوي|complaint/,'complaint'],[/\baux\b|بريك|break/,'aux'],[/اسال الكلاينت|ask the client/,'ask'],[/فروع|مواعيد الفرع|branch/,'branches'],[/ذاكر|فلاش|study/,'study'],[/ابعت للعميل|واتساب|whatsapp/,'wa'],[/محتاج تاكيد|needs confirm/,'todo']];
 function navFor(q){ const n=norm(q); if(!n) return null; const k=NAVK.find(([re,v])=>re.test(n)&&VIEWS.some(x=>x[0]===v)); if(k) return k[1];
   const v=VIEWS.find(x=>{ const lab=norm(String(x[1]).replace(/[^\p{L}\p{N} ]/gu,'')).trim(); return lab.length>=4&&(n.includes(lab)||lab.includes(n)&&n.length>=4); }); return v?v[0]:null; }
-if(typeof botAsk==='function'){ const _bk=botAsk; botAsk=function(q){ const r=_bk(q); if(r&&r.kind==='none'){ const v=navFor(q); if(v) return {kind:'nav',v}; } return r; }; }
+if(typeof botAsk==='function'){ const _bk=botAsk; botAsk=function(q){ const r=_bk(q); if(r&&(r.kind==='none'||r.ctxMiss)){ const v=navFor(q); if(v) return {kind:'nav',v}; } return r; }; }
 if(typeof botAnswerHtml==='function'){ const _bn=botAnswerHtml; botAnswerHtml=function(r){ if(r&&r.kind==='nav'){ const v=VIEWS.find(x=>x[0]===r.v); return `<span>${L('ده موجود في صفحة','That is on the page')} <b>${esc(v?v[1]:r.v)}</b>.</span><div class="acts"><button class="ib" data-kf="view" data-v="${esc(r.v)}">${L('افتحها','Open it')} ${EN?'→':'←'}</button></div>`; } return _bn(r); }; }
 let MISS=null, MISS_ERR='';
 async function loadMisses(){ const s=ses(); if(!s) return; try{ const j=await (await fetch(API+'?action=kbMisses&session='+encodeURIComponent(s.session))).json(); if(j&&j.ok){ MISS=j; MISS_ERR=''; } else MISS_ERR=j&&j.error==='forbidden'?'':T.miss.err; }catch(e){ MISS_ERR=''; } if(VIEW==='dash') renderMain(); }
